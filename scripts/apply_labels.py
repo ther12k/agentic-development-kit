@@ -34,6 +34,11 @@ def differences(wanted, existing):
             yield "PATCH", f"labels/{quote(name, safe='')}", {"new_name": name, "color": label["color"], "description": label["description"]}
 
 
+def describe(changes):
+    """One line per planned change. Update bodies carry the name as `new_name`."""
+    return [f"{method:5} {body.get('new_name', body.get('name'))}" for method, _, body in changes]
+
+
 def main():
     args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
     if len(args) != 1 or args[0].count("/") != 1:
@@ -43,8 +48,8 @@ def main():
     wanted = {label["name"]: label for group in catalog.values() for label in group}
     prefix = f"repos/{repo}/"
     changes = list(differences(wanted, {label["name"]: label for label in gh(prefix + "labels?per_page=100")}))
-    for method, _, body in changes:
-        print(f"{method:5} {body['name']}")
+    for line in describe(changes):
+        print(line)
     if not changes:
         print(f"{repo}: all {len(wanted)} catalog labels already match")
     elif "--apply" not in sys.argv:
