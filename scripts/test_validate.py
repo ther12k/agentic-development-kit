@@ -120,6 +120,13 @@ class ValidatorTests(unittest.TestCase):
     def test_missing_required_file_for_adopt_project(self):
         self.assert_rejected(lambda root: (root / ADOPT / "README.md").unlink(), "Missing skill artifact: adopt-project/README.md")
 
+    # Files that SKILL.md names are rejected earlier, by the reference check. Each skill needs both paths covered.
+    def test_adopt_project_with_missing_referenced_file(self):
+        self.assert_rejected(lambda root: (root / ADOPT / "references/adoption-workflow.md").unlink(), "Missing reference: references/adoption-workflow.md")
+
+    def test_adopt_project_with_missing_referenced_template(self):
+        self.assert_rejected(lambda root: (root / ADOPT / "templates/adoption-plan.md").unlink(), "Missing reference: templates/adoption-plan.md")
+
     def test_unregistered_skill_directory(self):
         def add_stray_skill(root):
             stray = root / PLUGIN / "skills" / "stray-skill"

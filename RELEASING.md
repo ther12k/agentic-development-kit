@@ -4,8 +4,8 @@
 
 1. Confirm rights, maintainer identity and license. The `LICENSE` file and the `license` field in the plugin manifest must agree.
 2. Run `python3 scripts/validate.py` and `python3 scripts/test_validate.py`.
-3. Add the repository folder as a **local** ZCode marketplace, install the plugin in a disposable workspace, and confirm that the skill loads and reads its references.
-4. Run discovery with a synthetic project. The agent asks before implementing, does not assume decisions, and stops at each approval gate. Test all four stack routes (recommended, partial customization, own stack, agent recommendation), plus an unanswered question and an already-specified stack.
+3. Add the repository folder as a **local** ZCode marketplace, install the plugin in a disposable workspace, and confirm that every skill loads and reads its references.
+4. Run the first-response scenarios in [ACCEPTANCE.md](ACCEPTANCE.md) with synthetic projects. The agent asks before implementing, does not assume decisions, and stops at each approval gate.
 5. Validate the default stack and at least one alternate stack with a clean initialization, native commands, Docker, CI and tests before claiming broader runtime compatibility. Record the ZCode version, the findings and the untested steps.
 6. Check every file for private details, credentials, proprietary content and unintended files.
 
@@ -28,6 +28,8 @@ gh repo create ther12k/agentic-development-kit --public --source=. --remote=orig
 ```
 
 The initial commit reaches `main` by direct push because the required check cannot exist before the first workflow run. Apply the settings below immediately afterwards.
+
+That commit is the 4.1.0 tree and gets no release. The first public release is 4.2.0, cut from `main` after the pull request that adds `adopt-project` is merged.
 
 ## Repository settings to verify after the first push
 
