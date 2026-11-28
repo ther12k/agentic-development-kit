@@ -21,7 +21,7 @@ Welcome:
 - Corrections to skill text, references and templates that keep the methodology intact.
 - New or improved templates that follow the existing conventions.
 - Validator, CI and documentation improvements.
-- Companion skills that follow the same discovery, approval and evidence rules. Propose them in an issue first.
+- Companion skills that follow the same discovery, approval and evidence rules. Propose them in an issue first, register them in `scripts/validate.py` (`EXPECTED_SKILL_FILES`), and document them in the README and `CHANGELOG.md`. The validator enforces both.
 
 Out of scope without a separately approved design:
 
@@ -48,13 +48,13 @@ Python 3.9 or later is required.
 
 Both run in CI on every pull request, and the `validate-package` check is required to merge.
 
-A pass means the package is structurally sound, not that it behaves correctly in ZCode. If your change affects skill behavior, test it in ZCode and report the version and what you observed. Never report a check as passed that you did not run.
+A pass means the package is structurally sound, not that it behaves correctly in ZCode. If your change affects how a skill behaves, run the matching scenarios in [ACCEPTANCE.md](ACCEPTANCE.md) and record the results with the ZCode version and what you observed. Never report a check as passed that you did not run.
 
 ## Making a change
 
 1. Open or comment on an issue first, so work is not duplicated.
 2. Create a short-lived branch from `main`, for example `docs/install-steps`, `fix/validator-yaml` or `feat/stack-reference`.
-3. Make the change. Keep the skill's phases, gates and standing constraints intact. Read [SKILL.md](plugins/agentic-development/skills/initialize-project/SKILL.md) before touching the skill.
+3. Make the change. Keep the skill's phases, gates and standing constraints intact, and read its `SKILL.md` before touching it: [initialize-project](plugins/agentic-development/skills/initialize-project/SKILL.md) or [adopt-project](plugins/agentic-development/skills/adopt-project/SKILL.md).
 4. If the change is distributed to users, meaning anything under `plugins/`, bump the version in both `marketplace.json` and `plugins/agentic-development/.zcode-plugin/plugin.json` in the same change, and add an entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Repository-only changes need no version bump.
 5. Run both validation commands.
 6. Open a pull request against `main` and fill in the template with the commands you ran and their actual results.

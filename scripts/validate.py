@@ -29,11 +29,29 @@ MANIFEST_KEYS = {"name", "version", "description", "license", "author", "homepag
 ENTRY_KEYS = {"name", "source", "description", "version", "displayName", "author", "category", "tags", "dependencies", "strict"}
 CATEGORIES = {"developer-tools", "productivity", "utilities", "legal", "template", "finance", "other"}
 REQUIRED_REPO_FILES = [
-    "marketplace.json", "LICENSE", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "RELEASING.md",
+    "marketplace.json", "LICENSE", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "RELEASING.md", "ACCEPTANCE.md",
  "SECURITY.md", "CODE_OF_CONDUCT.md", ".gitignore", ".editorconfig", ".gitattributes",
  ".github/pull_request_template.md", ".github/dependabot.yml", ".github/labels.json",
  ".github/ISSUE_TEMPLATE/config.yml", ".github/workflows/validate.yml",
 ]
+# Every skill the plugin ships, with each file it needs. A new skill is registered here
+# and documented in the README; the skill directories on disk must match this set exactly.
+EXPECTED_SKILL_FILES = {
+    "initialize-project": [
+        "README.md", "references/acceptance.md", "references/discovery-design.md", "references/engineering-delivery.md",
+        "references/github-workflow.md", "references/output-examples.md", "references/sources.md",
+        "references/stack-selection.md", "templates/AGENTS.md", "templates/github/labels.json",
+        "templates/github/pull_request_template.md", "templates/github/ISSUE_TEMPLATE/feature.yml",
+        "templates/github/ISSUE_TEMPLATE/bug.yml", "templates/github/ISSUE_TEMPLATE/engineering.yml",
+        "templates/docs/PRD.md", "templates/docs/ui-ux.md", "templates/docs/system-design.md",
+        "templates/docs/deployment.md", "templates/docs/decisions.md", "templates/docs/roadmap.md",
+        "templates/docs/foundation-report.md",
+    ],
+    "adopt-project": [
+        "README.md", "references/adoption-workflow.md", "references/audit-and-baseline.md", "references/examples.md",
+        "templates/adoption-issue.md", "templates/adoption-plan.md",
+    ],
+}
 PLACEHOLDERS = re.compile(r"\bOWNER/|YOUR[-_ ]?USERNAME|\[YEAR\]|APPROVED COPYRIGHT HOLDER|LICENSE\.example|INSERT CONTACT METHOD")
 MIT_BODY = ("Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated "
  "documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights "
@@ -213,6 +231,7 @@ def check_skills(plugin, name, version):
     require({p.name for p in (plugin / ".zcode-plugin").iterdir()} == {"plugin.json"}, "Unexpected manifest file")
     skills = sorted((plugin / "skills").iterdir())
     require(skills and all(p.is_dir() for p in skills), "Missing or malformed skill directories")
+    require({skill.name for skill in skills} == set(EXPECTED_SKILL_FILES), "Skills on disk do not match the skills registered in the validator")
     for skill in skills:
         front, body = frontmatter(skill / "SKILL.md")
         extra = sorted(set(front) - {"name", "description"})
@@ -235,11 +254,8 @@ def check_skills(plugin, name, version):
             elif file.suffix.lower() == ".yml":
                 check_form(load_yaml(file), labels, rel(file))
         check_links([p for p in contents if p.suffix == ".md"])
-        if skill.name == "initialize-project":
-            expected = ["README.md", "references/acceptance.md", "references/discovery-design.md", "references/engineering-delivery.md", "references/github-workflow.md", "references/output-examples.md", "references/sources.md", "references/stack-selection.md", "templates/AGENTS.md", "templates/github/labels.json", "templates/github/pull_request_template.md", "templates/github/ISSUE_TEMPLATE/feature.yml", "templates/github/ISSUE_TEMPLATE/bug.yml", "templates/github/ISSUE_TEMPLATE/engineering.yml"]
-            expected += [f"templates/docs/{n}.md" for n in ("PRD", "ui-ux", "system-design", "deployment", "decisions", "roadmap", "foundation-report")]
-            for ref in expected:
-                require((skill / ref).is_file(), f"Missing initialization artifact: {ref}")
+        for ref in EXPECTED_SKILL_FILES[skill.name]:
+            require((skill / ref).is_file(), f"Missing skill artifact: {skill.name}/{ref}")
         print(f"PASS: {name}@{version}/{skill.name} static package checks")
 
 
@@ -255,7 +271,10 @@ def check_repository(repo_id):
         found = PLACEHOLDERS.search(read_text(path))
         if found:
             raise ValueError(f"Unresolved placeholder {found.group(0)!r}: {rel(path)}")
-    require(f"`{repo_id}`" in read_text(ROOT / "README.md"), "README must show the marketplace identifier as `owner/repo`")
+    readme = read_text(ROOT / "README.md")
+    require(f"`{repo_id}`" in readme, "README must show the marketplace identifier as `owner/repo`")
+    for skill in EXPECTED_SKILL_FILES:
+        require(f"`{skill}`" in readme, f"README must document the {skill} skill")
     require(f"{base}/security/advisories/new" in read_text(ROOT / "SECURITY.md"), "SECURITY.md must link GitHub private vulnerability reporting")
     check_links([p for p in docs if p.suffix == ".md"])
 
@@ -332,6 +351,8 @@ def check_changelog(repo_id, version):
     released = [heading for heading in headings if heading != "Unreleased"]
     require(released and released[0] == version, f"CHANGELOG newest release {released[:1]} does not match manifest version {version}")
     require(f"[{version}]: https://github.com/{repo_id}/releases/tag/v{version}" in text, f"CHANGELOG lacks the release link for v{version}")
+    for skill in EXPECTED_SKILL_FILES:
+        require(f"`{skill}`" in text, f"CHANGELOG must mention the {skill} skill")
 
 
 def main():

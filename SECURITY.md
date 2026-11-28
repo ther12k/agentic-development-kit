@@ -4,12 +4,12 @@
 
 | Version | Supported |
 | --- | --- |
-| 4.1.0 (latest release) | :white_check_mark: |
+| 4.2.0 (latest release) | :white_check_mark: |
 | anything older | :x: |
 
 Only the latest maintained release receives security fixes.
 
-**4.1.0 is a pre-release.** It passes static validation, which CI repeats on every change, but live installation in ZCode and real project initialization have not yet been recorded. Treat it as unproven until the release notes say otherwise.
+**4.2.0 is experimental.** It passes static validation, which CI repeats on every change, but it has not been runtime-validated: no behavioral acceptance scenario has been executed. Treat it as unproven until the release notes say otherwise.
 
 ## What this package contains
 

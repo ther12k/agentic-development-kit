@@ -6,6 +6,7 @@
 - [ ] `python3 scripts/validate.py` passes locally
 - [ ] `python3 scripts/test_validate.py` passes locally
 - [ ] Distributed changes carry the same new version in `marketplace.json`, `plugin.json` and `CHANGELOG.md`
+- [ ] Scenarios in `ACCEPTANCE.md` that cover this change were run in ZCode, or the gap is stated below
 
 ## Live ZCode version, tests, limitations
 
