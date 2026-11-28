@@ -1,0 +1,108 @@
+{
+  "core": [
+    {
+      "name": "type:feature",
+      "color": "1D76DB",
+      "description": "User-facing capability or improvement"
+    },
+    {
+      "name": "type:bug",
+      "color": "D73A4A",
+      "description": "Observed unexpected behavior"
+    },
+    {
+      "name": "type:task",
+      "color": "5319E7",
+      "description": "Engineering work or investigation"
+    },
+    {
+      "name": "priority:p0",
+      "color": "B60205",
+      "description": "Critical urgent impact"
+    },
+    {
+      "name": "priority:p1",
+      "color": "D93F0B",
+      "description": "High priority"
+    },
+    {
+      "name": "priority:p2",
+      "color": "FBCA04",
+      "description": "Normal priority"
+    },
+    {
+      "name": "priority:p3",
+      "color": "C5DEF5",
+      "description": "Low priority"
+    },
+    {
+      "name": "risk:low",
+      "color": "0E8A16",
+      "description": "Small low-impact change"
+    },
+    {
+      "name": "risk:medium",
+      "color": "FBCA04",
+      "description": "Normal implementation risk"
+    },
+    {
+      "name": "risk:high",
+      "color": "B60205",
+      "description": "Sensitive or high-impact change"
+    }
+  ],
+  "optional_areas": [
+    {
+      "name": "area:ui",
+      "color": "BFDADC",
+      "description": "Frontend and user experience"
+    },
+    {
+      "name": "area:api",
+      "color": "BFDADC",
+      "description": "API and backend"
+    },
+    {
+      "name": "area:db",
+      "color": "BFDADC",
+      "description": "Database and migrations"
+    },
+    {
+      "name": "area:infra",
+      "color": "BFDADC",
+      "description": "Infrastructure and CI/CD"
+    },
+    {
+      "name": "area:docs",
+      "color": "BFDADC",
+      "description": "Documentation"
+    }
+  ],
+  "fallback_status_only_if_no_projects": [
+    {
+      "name": "status:backlog",
+      "color": "EDEDED",
+      "description": "Untriaged or not ready"
+    },
+    {
+      "name": "status:ready",
+      "color": "0E8A16",
+      "description": "Approved and ready to start"
+    },
+    {
+      "name": "status:in-progress",
+      "color": "1D76DB",
+      "description": "Implementation underway"
+    },
+    {
+      "name": "status:review",
+      "color": "5319E7",
+      "description": "Awaiting verification or review"
+    },
+    {
+      "name": "status:blocked",
+      "color": "B60205",
+      "description": "Cannot proceed; reason required"
+    }
+  ]
+}

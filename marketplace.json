@@ -1,0 +1,24 @@
+{
+  "name": "agentic-development-kit",
+  "description": "Reusable, Docker-first engineering skills for agent-assisted development.",
+  "plugins": [
+    {
+      "name": "agentic-development",
+      "source": "./plugins/agentic-development",
+      "description": "Docker-first web project initialization with interactive stack selection (Elysia recommended), PRD, architecture, GitHub workflow and CI/CD verification.",
+      "version": "4.1.0",
+      "displayName": "Agentic Development",
+      "author": {
+        "name": "ther12k",
+        "url": "https://github.com/ther12k"
+      },
+      "category": "developer-tools",
+      "tags": [
+        "agentic-development",
+        "docker",
+        "github",
+        "ci-cd"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+name: Feature request
+description: Propose a user-facing capability or improvement.
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: "Describe the user outcome, not a prescribed implementation. Do not include secrets, personal data, or sensitive vulnerability details. Triage must approve scope before implementation."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user outcome
+      description: Who needs this, what are they trying to achieve, and why?
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement references
+      placeholder: "REQ-012 / TBD during discovery"
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow and business rules
+      description: Include actors, preconditions, permissions and important exceptions.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable success and failure behaviors; identify unknowns for triage.
+      placeholder: "Given ... when ... then ..."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+      description: What should change and what should remain unchanged?
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies, risks and open decisions
+      description: Include data, authorization, UX, integration and operational implications where relevant.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification and design references
+      description: Proposed tests, sanitized mockups, or links; no claims of executed tests.

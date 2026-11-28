@@ -1,0 +1,45 @@
+name: Engineering task
+description: Propose maintenance, refactoring, documentation, or a time-boxed investigation.
+labels: ["type:task"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include secrets or sensitive vulnerability details. Changes to security, migrations, CI and verification policy require explicit review."
+  - type: dropdown
+    id: category
+    attributes:
+      label: Task category
+      options:
+        - Maintenance
+        - Refactoring
+        - Documentation
+        - Testing or CI
+        - Security remediation (non-sensitive)
+        - Investigation or technical spike
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Reason and intended deliverable
+      description: Explain why this is needed and the expected engineering outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+      description: Affected modules or controls, behavior to preserve, boundaries and constraints.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Completion criteria and evidence
+      description: Observable result, relevant checks; for a spike include time box and decision deliverable.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies, risks and approvals
+      description: Identify blockers, destructive operations, enforcement changes, or owner decisions.

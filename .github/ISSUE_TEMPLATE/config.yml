@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Q&A
+    url: https://github.com/ther12k/agentic-development-kit/discussions/categories/q-a
+    about: Ask usage questions and how-to questions in Discussions instead of opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/ther12k/agentic-development-kit/security/advisories/new
+    about: Report privately. Do not describe a vulnerability in a public issue.

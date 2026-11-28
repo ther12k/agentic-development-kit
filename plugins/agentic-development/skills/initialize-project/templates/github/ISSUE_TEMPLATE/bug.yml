@@ -1,0 +1,48 @@
+name: Bug report
+description: Report an observed behavior that differs from the intended behavior.
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not post credentials, personal data, raw production logs or sensitive vulnerability details. Use the repository's confirmed private security reporting channel for vulnerabilities."
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened? Include sanitized error text if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Link a requirement or acceptance criterion if known.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List steps, preconditions, and synthetic fixture details; say if not reproducible yet.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and version
+      placeholder: "dev/staging/prod, release or commit, browser/device"
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and frequency
+      description: Affected workflows, occurrence, and known workarounds. Distinguish observed from suspected.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Screenshots, request IDs, logs or test artifacts without sensitive data.
+  - type: textarea
+    id: regression
+    attributes:
+      label: Proposed regression acceptance
+      description: Behavior that demonstrates the fix; do not invent the root cause or evidence.

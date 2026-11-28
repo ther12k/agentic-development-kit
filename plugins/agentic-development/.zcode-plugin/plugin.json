@@ -1,0 +1,20 @@
+{
+  "name": "agentic-development",
+  "version": "4.1.0",
+  "description": "Docker-first web project initialization with interactive stack selection (Elysia recommended), PRD, architecture, GitHub workflow and CI/CD verification.",
+  "license": "MIT",
+  "author": {
+    "name": "ther12k",
+    "url": "https://github.com/ther12k"
+  },
+  "homepage": "https://github.com/ther12k/agentic-development-kit",
+  "repository": "https://github.com/ther12k/agentic-development-kit",
+  "keywords": [
+    "agentic-development",
+    "docker",
+    "elysia",
+    "react",
+    "postgresql",
+    "github"
+  ]
+}
