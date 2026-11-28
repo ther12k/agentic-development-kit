@@ -8,7 +8,7 @@ Public releases start at 4.2.0. Earlier versions were internal and were never pu
 
 ## [4.2.0] - unreleased
 
-First public release. It is a pre-release until behavioral acceptance in ZCode is recorded.
+First public release. Experimental: it has not been runtime-validated, and every behavioral acceptance scenario is still NOT_RUN. It stays a pre-release until that changes.
 
 ### Added
 

@@ -9,7 +9,7 @@
 
 Only the latest maintained release receives security fixes.
 
-**4.2.0 is a pre-release.** It is the first public release and it passes static validation, which CI repeats on every change, but behavioral acceptance in ZCode is incomplete. Treat it as unproven until the release notes say otherwise.
+**4.2.0 is experimental.** It passes static validation, which CI repeats on every change, but it has not been runtime-validated: no behavioral acceptance scenario has been executed. Treat it as unproven until the release notes say otherwise.
 
 ## What this package contains
 
