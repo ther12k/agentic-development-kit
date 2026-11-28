@@ -6,6 +6,20 @@ Public releases start at 4.1.0. Earlier versions were internal and were never pu
 
 ## [Unreleased]
 
+## [4.2.0] - unreleased
+
+Adds a second skill, for existing applications. Live installation in ZCode and real project runs have not yet been recorded.
+
+### Added
+
+- `adopt-project` skill for an existing web application: a read-only inventory, an as-is baseline, a gap register and a roadmap of small, approved adoption slices. It keeps the current stack and sends empty projects to `initialize-project`.
+- Behavioral acceptance scenarios for existing-project adoption in `ACCEPTANCE.md`.
+- Validator checks for the files each skill requires, and for a README and changelog entry per skill.
+
+### Changed
+
+- The plugin and catalog descriptions cover both skills.
+
 ## [4.1.0] - 2026-11-28 (pre-release)
 
 First public release. Static validation and CI are in place. Live ZCode installation and real project initialization have not yet been recorded.
@@ -30,5 +44,6 @@ First public release. Static validation and CI are in place. Live ZCode installa
 - Packaged the V4 initialization skill and its 21 files in a ZCode marketplace.
 - Added static package validation, public installation instructions, a release checklist and a proposed license template.
 
-[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.1.0...HEAD
+[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.2.0
 [4.1.0]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.1.0

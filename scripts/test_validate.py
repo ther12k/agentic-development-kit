@@ -5,6 +5,7 @@ Each test copies the package to a temporary directory, breaks exactly one thing,
 and asserts that the copied validator reports it. One test confirms that an
 unmodified copy passes.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "plugins/agentic-development"
 SKILL = f"{PLUGIN}/skills/initialize-project"
+ADOPT = f"{PLUGIN}/skills/adopt-project"
 MANIFEST = f"{PLUGIN}/.zcode-plugin/plugin.json"
 WORKFLOW = ".github/workflows/validate.yml"
 CHOOSER = ".github/ISSUE_TEMPLATE/config.yml"
@@ -54,7 +56,13 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn(message, result.stderr)
 
     def test_manifest_version_disagrees_with_catalog(self):
-        self.assert_rejected(lambda root: edit(root, MANIFEST, '"version": "4.1.0"', '"version": "4.1.1"'), "Manifest/catalog mismatch")
+        def bump_manifest_version(root):
+            path = root / MANIFEST
+            text, count = re.subn(r'"version": "[^"]+"', '"version": "9.9.9"', path.read_text(encoding="utf-8"), count=1)
+            if count != 1:
+                raise AssertionError("no version field in the manifest")
+            path.write_text(text, encoding="utf-8")
+        self.assert_rejected(bump_manifest_version, "Manifest/catalog mismatch")
 
     def test_manifest_description_disagrees_with_catalog(self):
         self.assert_rejected(lambda root: edit(root, MANIFEST, "Docker-first web project", "Other"), "description mismatch")
@@ -69,7 +77,14 @@ class ValidatorTests(unittest.TestCase):
         self.assert_rejected(lambda root: edit(root, "marketplace.json", '"name": "agentic-development-kit",', '"name": "agentic-development-kit", "name": "again",'), "Duplicate JSON key")
 
     def test_changelog_ahead_of_manifest(self):
-        self.assert_rejected(lambda root: edit(root, "CHANGELOG.md", "## [4.1.0] - 2026-11-28", "## [4.1.1] - 2026-11-28"), "does not match manifest version")
+        def bump_newest_changelog_heading(root):
+            path = root / "CHANGELOG.md"
+            text = path.read_text(encoding="utf-8")
+            heading = next((m for m in re.finditer(r"^## \[([^\]]+)\]", text, re.M) if m.group(1) != "Unreleased"), None)
+            if heading is None:
+                raise AssertionError("no released version heading in the changelog")
+            path.write_text(text[:heading.start(1)] + "9.9.9" + text[heading.end(1):], encoding="utf-8")
+        self.assert_rejected(bump_newest_changelog_heading, "does not match manifest version")
 
     def test_skill_without_frontmatter(self):
         self.assert_rejected(lambda root: edit(root, f"{SKILL}/SKILL.md", "---\nname: initialize-project", "name: initialize-project"), "Missing frontmatter")
@@ -97,6 +112,38 @@ class ValidatorTests(unittest.TestCase):
 
     def test_skill_label_catalog_with_duplicate_name(self):
         self.assert_rejected(lambda root: edit(root, f"{SKILL}/templates/github/labels.json", '"name": "risk:low"', '"name": "risk:high"'), "Duplicate label")
+
+    # The files below are required but not named in SKILL.md, so only the registered-file check can catch their absence.
+    def test_missing_required_file_for_initialize_project(self):
+        self.assert_rejected(lambda root: (root / SKILL / "templates/docs/roadmap.md").unlink(), "Missing skill artifact: initialize-project/templates/docs/roadmap.md")
+
+    def test_missing_required_file_for_adopt_project(self):
+        self.assert_rejected(lambda root: (root / ADOPT / "README.md").unlink(), "Missing skill artifact: adopt-project/README.md")
+
+    def test_unregistered_skill_directory(self):
+        def add_stray_skill(root):
+            stray = root / PLUGIN / "skills" / "stray-skill"
+            stray.mkdir()
+            (stray / "SKILL.md").write_text("---\nname: stray-skill\ndescription: A skill the validator does not know about.\n---\n\n# Stray\n", encoding="utf-8")
+        self.assert_rejected(add_stray_skill, "do not match the skills registered in the validator")
+
+    def test_registered_skill_removed(self):
+        self.assert_rejected(lambda root: shutil.rmtree(root / ADOPT), "do not match the skills registered in the validator")
+
+    def test_readme_not_documenting_a_skill(self):
+        def drop_skill_from_readme(root):
+            path = root / "README.md"
+            path.write_text(path.read_text(encoding="utf-8").replace("`adopt-project`", "`adopt`"), encoding="utf-8")
+        self.assert_rejected(drop_skill_from_readme, "README must document the adopt-project skill")
+
+    def test_changelog_not_mentioning_a_skill(self):
+        def drop_skill_from_changelog(root):
+            path = root / "CHANGELOG.md"
+            path.write_text(path.read_text(encoding="utf-8").replace("`adopt-project`", "`adopt`"), encoding="utf-8")
+        self.assert_rejected(drop_skill_from_changelog, "CHANGELOG must mention the adopt-project skill")
+
+    def test_missing_acceptance_scenarios_file(self):
+        self.assert_rejected(lambda root: (root / "ACCEPTANCE.md").unlink(), "Missing repository file: ACCEPTANCE.md")
 
     def test_workflow_action_not_pinned_to_commit_sha(self):
         self.assert_rejected(lambda root: edit(root, WORKFLOW, "@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7"), "pinned to a full commit SHA")

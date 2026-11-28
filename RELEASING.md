@@ -41,11 +41,13 @@ A setting is not active until GitHub reports it. Apply each one, then read it ba
 - Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting, and CodeQL default setup.
 - Discussions are enabled with the categories Announcements, Q&A, Ideas, Show and tell and General. The issue chooser links to the real Q&A address.
 - The issue templates appear on the new-issue page with their labels, and blank issues are hidden.
-- Adding `ther12k/agentic-development-kit` as a ZCode marketplace lists **Agentic Development** 4.1.0, and the skill works in a new task.
+- Adding `ther12k/agentic-development-kit` as a ZCode marketplace lists **Agentic Development** at the released version, every skill registered in `scripts/validate.py` appears in Settings → Skills, and each one works in a new task.
 
 ## Versioned updates
 
 Use short task branches and reviewed pull requests. For every change distributed to users, change the `marketplace.json` entry version and the `plugins/agentic-development/.zcode-plugin/plugin.json` version in the same pull request, and record the change in `CHANGELOG.md`. The validator rejects a mismatch. Test the path from an old installation through refresh and update, and verify behavior in a new task. A tag or GitHub Release alone does not update the marketplace version.
+
+If the release adds or changes a skill, run the matching scenarios in [ACCEPTANCE.md](ACCEPTANCE.md) first and record the results. Release notes may claim only what was actually run.
 
 After the release commit is merged and its checks pass on `main`, tag that exact commit and publish the release from the tag:
 

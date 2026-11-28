@@ -5,8 +5,8 @@
     {
       "name": "agentic-development",
       "source": "./plugins/agentic-development",
-      "description": "Docker-first web project initialization with interactive stack selection (Elysia recommended), PRD, architecture, GitHub workflow and CI/CD verification.",
-      "version": "4.1.0",
+      "description": "Docker-first web project skills: initialize a fresh project with interactive stack selection (Elysia recommended), or adopt an existing project without re-scaffolding. PRD, architecture, GitHub workflow and CI/CD verification.",
+      "version": "4.2.0",
       "displayName": "Agentic Development",
       "author": {
         "name": "ther12k",
@@ -17,7 +17,8 @@
         "agentic-development",
         "docker",
         "github",
-        "ci-cd"
+        "ci-cd",
+        "brownfield"
       ]
     }
   ]
