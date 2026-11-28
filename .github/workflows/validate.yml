@@ -26,3 +26,5 @@ jobs:
         run: .venv/bin/python scripts/validate.py
       - name: Check that the validator rejects broken packages
         run: .venv/bin/python scripts/test_validate.py
+      - name: Check that the label tool plans creates and updates
+        run: .venv/bin/python scripts/test_apply_labels.py
