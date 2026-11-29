@@ -17,7 +17,7 @@ Unreleased until it is integrated. Corrects `adopt-project` behavior and evidenc
 ### Changed
 
 - `adopt-project` labels every finding as a reproduced failure, a suspected defect, an observed source fact, a decision for the owner or missing information, and keeps that label in the plan and in issues (AD-16).
-- `initialize-project` reports each audit finding as reproduced or suspected, and says which results only the author has run (one sentence in `references/acceptance.md`).
+- Both skills carry the same short "Investigation and evidence limits" section in `SKILL.md`: bounded investigation, privacy boundaries, a two-attempt retry limit, stopping conditions, and immutable pre-run evidence with named evidence classes. Until now these rules existed only for work on this repository (#5).
 - `adopt-project` requires a baseline proposal to run writing checks in a disposable copy, use run-unique resource names and ephemeral or reserved ports, and declare every side effect and teardown before approval (AD-17).
 
 ### Added

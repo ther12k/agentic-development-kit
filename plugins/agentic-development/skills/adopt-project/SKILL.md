@@ -16,6 +16,16 @@ Use these references and templates relative to this skill:
 
 If the initialize-project skill is also installed, use its PRD, design, GitHub issue/PR and engineering references for output formatting and target standards, where applicable. Locate them through the skill environment; do not assume a global filesystem path or invent missing files. This skill is usable on its own. Project instructions and accepted domain decisions remain authoritative unless deliberately superseded by the owner.
 
+## Investigation and evidence limits
+
+These hold in every phase, for the project and for the host it sits on.
+
+- **Bounded investigation.** State the question and the evidence that would settle it. Check the primary artifact first, such as a file, an exit status or an HTTP response, and widen the search only in named steps.
+- **Privacy boundaries.** Never read a development tool's internal databases, caches or logs, and never read other projects, sessions or credentials on the host. Never copy private source, configuration or personal data into a repository, issue, comment or commit. Quote the minimum evidence, with local paths, accounts and host names removed.
+- **Retry limits.** Make at most two attempts at an unavailable tool or a repeated diagnostic failure, then record BLOCKED with the attempt count. Do not retry against an interface that refused the same request.
+- **Stopping conditions.** Stop and report when the evidence answers the question; when the next step needs a person, such as an interface action, a login or a decision; when a failure reaches its retry limit; when the next step leaves the approved scope or touches a protection rule; and on any material safety failure. Never get past a stopping condition by switching to another tool or interface.
+- **Evidence.** Capture the state before a run once and never overwrite it, and record a correction as a new entry that names what it corrects. Give every result its class: observed source fact, suspected defect, reproduced failure, agent-reported command result or independently captured execution result. Report semantic Git changes (staged content, HEAD, refs, worktree) separately from metadata changes (index bytes or timestamps). Unchanged final hashes show the end state only; they never prove that a prohibited operation was not attempted.
+
 ## Phase 0 — Read-only inventory and discovery
 
 Read applicable AGENTS.md, existing docs/ADRs, manifests and lockfiles, Git status and current branch, source tree, tests, deployment/Compose files, CI, task-tracker and local agent configuration. Inspect remote metadata only if access and scope allow; distinguish local config from live settings. Identify external clients, integrations, workers, database extensions and deployment units, including those in other repositories. Do not expose credential values or private data. Do not execute repository scripts, install dependencies, start containers or access databases in this inspection phase.

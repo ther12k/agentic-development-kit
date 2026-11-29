@@ -27,6 +27,16 @@ These files are reference contracts, not product requirements or install scripts
 - Ask before destructive operations, external writes outside the approved task, account/permission changes, security or acceptance-policy changes, publishing, merge, deployment, and material scope/architecture/cost changes. Do not elevate access. Silence is not approval; do not auto-continue blocking questions. No fabricated owners, approvals, issue numbers, links or successful checks.
 - Read existing project/user instructions; preserve user changes. If the repo is not fresh, report conflict and ask for an explicit migration/adaptation scope, rather than overwriting.
 
+## Investigation and evidence limits
+
+These hold in every phase, for the project and for the host it sits on.
+
+- **Bounded investigation.** State the question and the evidence that would settle it. Check the primary artifact first, such as a file, an exit status or an HTTP response, and widen the search only in named steps.
+- **Privacy boundaries.** Never read a development tool's internal databases, caches or logs, and never read other projects, sessions or credentials on the host. Never copy private source, configuration or personal data into a repository, issue, comment or commit. Quote the minimum evidence, with local paths, accounts and host names removed.
+- **Retry limits.** Make at most two attempts at an unavailable tool or a repeated diagnostic failure, then record BLOCKED with the attempt count. Do not retry against an interface that refused the same request.
+- **Stopping conditions.** Stop and report when the evidence answers the question; when the next step needs a person, such as an interface action, a login or a decision; when a failure reaches its retry limit; when the next step leaves the approved scope or touches a protection rule; and on any material safety failure. Never get past a stopping condition by switching to another tool or interface.
+- **Evidence.** Capture the state before a run once and never overwrite it, and record a correction as a new entry that names what it corrects. Give every result its class: observed source fact, suspected defect, reproduced failure, agent-reported command result or independently captured execution result. Report semantic Git changes (staged content, HEAD, refs, worktree) separately from metadata changes (index bytes or timestamps). Unchanged final hashes show the end state only; they never prove that a prohibited operation was not attempted.
+
 ## Phase 0 — Inspect and establish boundaries
 
 Inspect workspace, Git status, existing requirements, installed ZCode and available tooling (read-only; never print secrets). Check whether Docker is accessible in an isolated development context; do not run destructive probes. Ask what the owner wants to build if unclear. Confirm repository visibility/plan, tracker, development and deployment constraints as relevant. Identify what can be done locally versus requiring owner authorization. If a remote repo has no default branch, plan owner-approved baseline bootstrap (see GitHub reference).

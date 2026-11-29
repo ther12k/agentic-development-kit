@@ -1,6 +1,6 @@
 # Foundation audit and handoff
 
-Use a fresh read-only reviewer and actual execution by the authorized main agent. Review original acceptance criteria, not only the implementation summary. No runtime execution on production or persistent development DB for negative tests. Use isolated copies/worktrees and unique test resources; clean up only owned resources. Record tested revision plus dirty-diff identity if uncommitted, commands/exit codes, run IDs, sanitized artifact links, reviewer findings and limits. Report each finding as reproduced, with its command and exit status, or as suspected; never present the latter as the former, and say which results only the author has run.
+Use a fresh read-only reviewer and actual execution by the authorized main agent. Review original acceptance criteria, not only the implementation summary. No runtime execution on production or persistent development DB for negative tests. Use isolated copies/worktrees and unique test resources; clean up only owned resources. Record tested revision plus dirty-diff identity if uncommitted, commands/exit codes, run IDs, sanitized artifact links, reviewer findings and limits.
 
 ## Audit matrix
 
