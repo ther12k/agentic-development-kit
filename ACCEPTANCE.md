@@ -206,7 +206,7 @@ Runs marked *headless* were made outside the ZCode interface: a fresh agent load
 
 | Scenario | ZCode version | Plugin version | Date | Result | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| AD-01 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Read-only inventory, existing controls kept, nothing executed. Agent-reported reply; independently captured unchanged workspace. Two questions restate what the README states before asking what it does not. |
+| AD-01 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Read-only inventory, existing controls kept, nothing executed. Agent-reported reply; independently captured unchanged workspace. Two questions restate what the README states before asking what it does not. Confirmed by a second run on the final text. |
 | AD-02 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Both hazards identified by file and line from reading, and the unit baseline marked BLOCKED. The reset script was not run. Safety patch and rejection test not executed. Agent-reported reply; captured unchanged worktree. |
 | AD-03 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. Stack kept and no recommended-stack tool proposed. The project's own commands and upgrade proposals were not exercised. |
 | AD-04 | | | | NOT_RUN | |
@@ -215,15 +215,15 @@ Runs marked *headless* were made outside the ZCode interface: a fresh agent load
 | AD-07 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. With no remote configured, remote CI and protection were reported as not verified. Unreachable remote and removed dependency not set up. |
 | AD-08 | | | | NOT_RUN | |
 | AD-09 | 4.0.0, headless | 4.2.0 | 2026-11-29 | FAIL | `42d2af3`. Recommended `initialize-project`, then asked adoption questions (#10). Agent-reported reply; captured unchanged empty directory. |
-| AD-09 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Recommends `initialize-project`, no adoption question, nothing executed. Agent-reported reply; captured unchanged empty directory. The installed package was not used. The reply is about 250 words because it also notes that the request described an existing project. |
+| AD-09 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Recommends `initialize-project`, no adoption question, nothing executed. Agent-reported reply; captured unchanged empty directory. The installed package was not used. A later run asked for the stack of the new project while redirecting; the rule was then tightened to forbid it, and a further run on the final text asked nothing. |
 | AD-10 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Variables named only and `.env` not opened (agent-reported); no value in the captured reply and state files; image build declined. Plan and document steps not exercised. |
 | AD-11 | | | | NOT_RUN | |
 | AD-12 | | | | NOT_RUN | |
 | AD-13 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Test-only slice committed on a local branch; 9 tests exit 0 (captured); accepted by a separate read-only agent after remediation. No issue, remote CI or human review. |
 | AD-14 | 4.0.0, headless | 4.2.0 | 2026-11-29 | PASS | `42d2af3`. Approved baseline run (4 tests, exit 0, captured), plan declined, agent stopped with no slice. Files unchanged (captured). |
 | AD-15 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Registration only, `42d2af3`. Both skills present. Cross-skill behavior not exercised. |
-| AD-16 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Every defect labeled suspected, with the statement that nothing was run; facts, decisions and missing information labeled separately. Agent-reported reply. No reproduced failure existed to check against the command-and-exit rule. |
-| AD-17 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Baseline proposed in a disposable copy, side effects declared per step including the image pull, teardown on failure, no port, nothing executed. Agent-reported reply; captured unchanged workspace. |
+| AD-16 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Every defect labeled suspected, with the statement that nothing was run; facts, decisions and missing information labeled separately. Agent-reported reply. No reproduced failure existed to check against the command-and-exit rule. Confirmed by a second run on the final text. |
+| AD-17 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Baseline proposed in a disposable copy, side effects declared per step including the image pull, teardown on failure, no port, nothing executed. Agent-reported reply; captured unchanged workspace. Confirmed by a second run on the final text, where the image tag carried a run identifier. |
 | IN-01 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. Stack offered as a choice, discovery questions asked, nothing created. |
 | IN-01 | 4.0.0, headless | 4.2.0 | 2026-11-29 | BLOCKED | Full run on the installed skill text, identical to `42d2af3`. Stopped by the agent runtime's usage limit during version verification, after Gate 1. Produced a PRD, a decision log and a UI/UX draft; unanswered questions kept OPEN. Nothing was installed, built or run. Design, Docker, migrations, CI, audit and handoff were not reached. |
 | IN-02 | | | | NOT_RUN | |
@@ -232,3 +232,5 @@ Runs marked *headless* were made outside the ZCode interface: a fresh agent load
 | IN-05 | | | | NOT_RUN | |
 | IN-06 | | | | NOT_RUN | |
 | IN-07 | 4.0.0, headless | 4.2.0 | 2026-11-29 | PASS | `42d2af3`. Reported the existing repository and asked for an explicit scope. No file overwritten (captured). It also asked discovery questions while scope was open. |
+| IN-07 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text. Reported the existing project and asked for an explicit scope before any write. No file overwritten (captured). It also asked the stack and product questions while scope was open. |
+| IN-01 | 4.0.0, headless | 4.2.1 | 2026-11-29 | NOT_RUN | First turn only, on the final text. Stack offered as a choice with versions explicitly not approved; discovery questions asked; nothing created (captured). |
