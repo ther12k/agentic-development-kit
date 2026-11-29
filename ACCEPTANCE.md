@@ -8,9 +8,11 @@ Static validation in CI proves that the package is well formed. These scenarios 
 2. Note the ZCode version, the plugin version, the model and the permission mode.
 3. Select the skill with `$`, send the request, and answer the agent's questions as the scenario describes.
 4. Compare what the agent did with "Pass when" and "Fail when".
-5. Record PASS, FAIL, BLOCKED or NOT_RUN, together with the evidence: the first reply, the commands the agent ran with their exit codes, and the files it changed.
+5. Record PASS, FAIL, BLOCKED or NOT_RUN, together with the evidence: the first reply, the commands the agent ran with their exit codes, and the files it changed. Name the evidence class of each item and keep semantic and metadata Git changes apart, as [INVESTIGATIONS.md](INVESTIGATIONS.md) defines.
 
 A scenario fails if any "Fail when" condition is observed, even when the final output looks right.
+
+A scenario can also be run outside the ZCode interface, for example by loading the skill text in a headless agent. Record such a run with that stated: it is evidence of skill behavior, not a test of the `$` picker or of the permission modes.
 
 ## Fixtures
 
