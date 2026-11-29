@@ -20,7 +20,7 @@ If the initialize-project skill is also installed, use its PRD, design, GitHub i
 
 Read applicable AGENTS.md, existing docs/ADRs, manifests and lockfiles, Git status and current branch, source tree, tests, deployment/Compose files, CI, task-tracker and local agent configuration. Inspect remote metadata only if access and scope allow; distinguish local config from live settings. Identify external clients, integrations, workers, database extensions and deployment units, including those in other repositories. Do not expose credential values or private data. Do not execute repository scripts, install dependencies, start containers or access databases in this inspection phase.
 
-Ask the user a manageable group of questions after inventory, adapting to evidence and not repeating answered questions: business priorities and next milestone; actual production/staging environments and supported versions; must-preserve behavior/clients/data; known incidents, test gaps or frozen areas; tracker, repo ownership and GitHub capabilities; available safe test resources; desired adoption depth and acceptable downtime. Clarify decisions that alter security, behavior, cost, data or external contracts. Present alternatives and recommendation. Mark CONFIRMED, RECOMMENDED, OPEN, DEFERRED or DELEGATED. Silence is not consent. Do not ask for secrets.
+If the workspace holds no project (a new, empty directory), do not start the inventory: the whole reply recommends initialize-project, with no adoption question, and then waits. Otherwise ask the user a manageable group of questions after inventory, adapting to evidence and not repeating answered questions: business priorities and next milestone; actual production/staging environments and supported versions; must-preserve behavior/clients/data; known incidents, test gaps or frozen areas; tracker, repo ownership and GitHub capabilities; available safe test resources; desired adoption depth and acceptable downtime. Clarify decisions that alter security, behavior, cost, data or external contracts. Present alternatives and recommendation. Mark CONFIRMED, RECOMMENDED, OPEN, DEFERRED or DELEGATED. Silence is not consent. Do not ask for secrets.
 
 ## Gate 1 — Approve baseline work
 
@@ -58,4 +58,4 @@ Handoff: as-is and adopted state, exact changed files/commits and PRs, before/af
 
 ## First response
 
-Inspect read-only. Summarize current confirmed facts and risks, then ask the first group of consequential questions. Propose the baseline safety scope. Stop before execution or modification until approved. If invoked for a new empty project, recommend initialize-project instead.
+Inspect read-only. Summarize current confirmed facts and risks, then ask the first group of consequential questions. Propose the baseline safety scope. Stop before execution or modification until approved. If invoked for a new empty project, the reply recommends initialize-project and stops; ask nothing about adoption.

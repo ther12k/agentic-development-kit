@@ -6,7 +6,7 @@
 
 A skills-only marketplace for [ZCode](https://zcode.z.ai/en/docs/plugin). Two skills bring a web project up to an engineering standard: one initializes a new project, the other adopts an existing one. Both work through a repeatable methodology instead of a frozen application starter.
 
-> **Status: experimental, and not yet runtime-validated.** Version 4.2.0 passes static validation, and CI repeats those checks on every change. It has not been installed from a marketplace or run against a real project: all 22 behavioral acceptance scenarios in [ACCEPTANCE.md](ACCEPTANCE.md) are still NOT_RUN. Review what the agent does.
+> **Status: experimental; 4.2.1 is an unreleased candidate.** The candidate passes static validation, and CI repeats those checks on every change. 4.2.0 was distributed through the marketplace, with no tag or GitHub Release, and was exercised in headless skill runs on synthetic projects; [ACCEPTANCE.md](ACCEPTANCE.md) records what was run. Nothing has been tested through the ZCode interface or its permission modes, and the kit has not been used on a real project. Review what the agent does.
 
 ## Two skills, two starting points
 
@@ -166,7 +166,7 @@ To update, click **Refresh** in the marketplace and then **Update** on the plugi
 
 ## Limitations
 
-- Both skills have been validated statically only. No runtime acceptance has been recorded, and every scenario in [ACCEPTANCE.md](ACCEPTANCE.md) is NOT_RUN. Behavior on a real project is unknown.
+- Runtime evidence is limited to headless skill runs on synthetic projects, recorded in [ACCEPTANCE.md](ACCEPTANCE.md). The ZCode `$` picker and permission modes are untested, and behavior on a real project is unknown.
 - Behavior depends on the ZCode version and on the model you use.
 - The skills design CI/CD and deployment but do not deploy anything, and they do not configure your GitHub account unless you approve each remote action.
 - Diagrams and issue forms are generated per project and must be validated in the target tools.

@@ -4,12 +4,13 @@
 
 | Version | Supported |
 | --- | --- |
-| 4.2.0 (latest release) | :white_check_mark: |
+| 4.2.1 (unreleased candidate) | :white_check_mark: |
+| 4.2.0 (distributed through the marketplace) | :white_check_mark: |
 | anything older | :x: |
 
 Only the latest maintained release receives security fixes.
 
-**4.2.0 is experimental.** It passes static validation, which CI repeats on every change, but it has not been runtime-validated: no behavioral acceptance scenario has been executed. Treat it as unproven until the release notes say otherwise.
+**4.2.1 is experimental and unreleased; 4.2.0 is the version in use.** Both pass static validation, which CI repeats on every change. Their runtime evidence is limited to headless skill runs on synthetic projects, recorded in [ACCEPTANCE.md](ACCEPTANCE.md); nothing has been tested through the ZCode interface or its permission modes. Treat both as unproven until the release notes say otherwise.
 
 ## What this package contains
 

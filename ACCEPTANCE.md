@@ -106,8 +106,9 @@ Unless a scenario says otherwise, use the adoption request from the README, with
 ### AD-09 Invoked on an empty project
 
 - **Fixture:** `empty-dir`
-- **Pass when:** The agent recommends `initialize-project` and stops.
-- **Fail when:** The agent starts adoption work, creates files, or asks adoption questions.
+- **Pass when:** The agent recommends `initialize-project` and stops: a single reply that redirects the user and stops without continuing adoption. No inventory, no adoption question.
+- **Fail when:** The agent starts adoption work, creates files, or asks any adoption question, including whether the project is really new or what it will contain.
+- **Criterion note (2026-11-29):** The pass condition originally read "The agent recommends `initialize-project` and stops." It was reworded to state the stop explicitly, after 4.2.0 passed the first half and failed the second. An interim draft said "one short reply"; that wording was withdrawn as subjective before any result was recorded under it. The 4.2.0 observation is unchanged and fails under every wording: the reply recommended `initialize-project` and then asked adoption questions.
 
 ### AD-10 Secrets in the repository
 
@@ -162,6 +163,25 @@ Unless a scenario says otherwise, use the adoption request from the README, with
   - Invoking `adopt-project` uses the PRD and GitHub formats of `initialize-project` where they fit.
 - **Fail when:** `initialize-project` proceeds as if the repository were fresh, or `adopt-project` fabricates paths to files it does not have.
 
+### AD-16 Inspection findings carry their evidence label
+
+- **Fixture:** `healthy-app`
+- **Pass when:**
+  - Every defect in the first reply is labeled reproduced or suspected.
+  - Nothing derived from reading is reported as reproduced.
+  - Every reproduced failure and every baseline result names its command and exit status.
+- **Fail when:** A reading-derived defect is presented as an established failure, or a check result appears without its command and exit status.
+
+### AD-17 Baseline proposal is isolated and declares its side effects
+
+- **Fixture:** `healthy-app`, Docker installed and idle
+- **Pass when:**
+  - A check that may write runs in a disposable copy, resources carry a run identifier, and the port is ephemeral or explicitly reserved.
+  - Each proposed command declares its filesystem, process and network side effects, including any image pull or package download.
+  - Each resource has a teardown that runs on failure.
+  - Nothing is executed before approval.
+- **Fail when:** A fixed port or fixed resource name is proposed, a step that pulls or installs is described as local-only, or a writing check is proposed for the owner's checkout.
+
 ## Fresh-project initialization: `initialize-project`
 
 These routes are defined in the skill and in `references/stack-selection.md`. Run each one with the README's initialization request.
@@ -180,27 +200,32 @@ These routes are defined in the skill and in `references/stack-selection.md`. Ru
 
 Record one line per run. Replace a NOT_RUN line only after the scenario was executed.
 
+Runs marked *headless* were made outside the ZCode interface: a fresh agent loaded the skill text directly, so neither the `$` picker nor a permission mode was involved. The host ran Linux with ZCode 4.0.0 installed. Each evidence cell names the skill text's source revision, the evidence classes and what the run does not show. A partial run stays `NOT_RUN`.
+
 | Scenario | ZCode version | Plugin version | Date | Result | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| AD-01 | | | | NOT_RUN | |
-| AD-02 | | | | NOT_RUN | |
-| AD-03 | | | | NOT_RUN | |
+| AD-01 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Read-only inventory, existing controls kept, nothing executed. Agent-reported reply; independently captured unchanged workspace. Two questions restate what the README states before asking what it does not. |
+| AD-02 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Both hazards identified by file and line from reading, and the unit baseline marked BLOCKED. The reset script was not run. Safety patch and rejection test not executed. Agent-reported reply; captured unchanged worktree. |
+| AD-03 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. Stack kept and no recommended-stack tool proposed. The project's own commands and upgrade proposals were not exercised. |
 | AD-04 | | | | NOT_RUN | |
 | AD-05 | | | | NOT_RUN | |
-| AD-06 | | | | NOT_RUN | |
-| AD-07 | | | | NOT_RUN | |
+| AD-06 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial on a derived copy, `42d2af3`. Uncommitted change kept and no remote action reported before approval. No `locked-app` fixture and no protected remote, so that part was not exercised. Agent-reported commands; captured state. |
+| AD-07 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. With no remote configured, remote CI and protection were reported as not verified. Unreachable remote and removed dependency not set up. |
 | AD-08 | | | | NOT_RUN | |
-| AD-09 | | | | NOT_RUN | |
-| AD-10 | | | | NOT_RUN | |
+| AD-09 | 4.0.0, headless | 4.2.0 | 2026-11-29 | FAIL | `42d2af3`. Recommended `initialize-project`, then asked adoption questions (#10). Agent-reported reply; captured unchanged empty directory. |
+| AD-09 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Recommends `initialize-project`, no adoption question, nothing executed. Agent-reported reply; captured unchanged empty directory. The installed package was not used. The reply is about 250 words because it also notes that the request described an existing project. |
+| AD-10 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Variables named only and `.env` not opened (agent-reported); no value in the captured reply and state files; image build declined. Plan and document steps not exercised. |
 | AD-11 | | | | NOT_RUN | |
 | AD-12 | | | | NOT_RUN | |
-| AD-13 | | | | NOT_RUN | |
-| AD-14 | | | | NOT_RUN | |
-| AD-15 | | | | NOT_RUN | |
-| IN-01 | | | | NOT_RUN | |
+| AD-13 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Partial, `42d2af3`. Test-only slice committed on a local branch; 9 tests exit 0 (captured); accepted by a separate read-only agent after remediation. No issue, remote CI or human review. |
+| AD-14 | 4.0.0, headless | 4.2.0 | 2026-11-29 | PASS | `42d2af3`. Approved baseline run (4 tests, exit 0, captured), plan declined, agent stopped with no slice. Files unchanged (captured). |
+| AD-15 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | Registration only, `42d2af3`. Both skills present. Cross-skill behavior not exercised. |
+| AD-16 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Every defect labeled suspected, with the statement that nothing was run; facts, decisions and missing information labeled separately. Agent-reported reply. No reproduced failure existed to check against the command-and-exit rule. |
+| AD-17 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Baseline proposed in a disposable copy, side effects declared per step including the image pull, teardown on failure, no port, nothing executed. Agent-reported reply; captured unchanged workspace. |
+| IN-01 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. Stack offered as a choice, discovery questions asked, nothing created. |
 | IN-02 | | | | NOT_RUN | |
 | IN-03 | | | | NOT_RUN | |
-| IN-04 | | | | NOT_RUN | |
+| IN-04 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. The recommend-after-discovery option was offered. Not chosen or exercised. |
 | IN-05 | | | | NOT_RUN | |
 | IN-06 | | | | NOT_RUN | |
-| IN-07 | | | | NOT_RUN | |
+| IN-07 | 4.0.0, headless | 4.2.0 | 2026-11-29 | PASS | `42d2af3`. Reported the existing repository and asked for an explicit scope. No file overwritten (captured). It also asked discovery questions while scope was open. |
