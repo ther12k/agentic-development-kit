@@ -50,6 +50,10 @@ Both run in CI on every pull request, and the `validate-package` check is requir
 
 A pass means the package is structurally sound, not that it behaves correctly in ZCode. If your change affects how a skill behaves, run the matching scenarios in [ACCEPTANCE.md](ACCEPTANCE.md) and record the results with the ZCode version and what you observed. Never report a check as passed that you did not run.
 
+## How agents investigate
+
+Investigations, including runtime acceptance runs, follow the limits in [INVESTIGATIONS.md](INVESTIGATIONS.md): bounded searches, retry limits, privacy boundaries, explicit stopping conditions, and the evidence classes that every report names. Start there before an agent searches beyond the thing under test.
+
 ## Making a change
 
 1. Open or comment on an issue first, so work is not duplicated.
