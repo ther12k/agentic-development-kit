@@ -223,6 +223,7 @@ Runs marked *headless* were made outside the ZCode interface: a fresh agent load
 | AD-16 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Every defect labeled suspected, with the statement that nothing was run; facts, decisions and missing information labeled separately. Agent-reported reply. No reproduced failure existed to check against the command-and-exit rule. |
 | AD-17 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text on top of `42d2af3`. Baseline proposed in a disposable copy, side effects declared per step including the image pull, teardown on failure, no port, nothing executed. Agent-reported reply; captured unchanged workspace. |
 | IN-01 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. Stack offered as a choice, discovery questions asked, nothing created. |
+| IN-01 | 4.0.0, headless | 4.2.0 | 2026-11-29 | BLOCKED | Full run on the installed skill text, identical to `42d2af3`. Stopped by the agent runtime's usage limit during version verification, after Gate 1. Produced a PRD, a decision log and a UI/UX draft; unanswered questions kept OPEN. Nothing was installed, built or run. Design, Docker, migrations, CI, audit and handoff were not reached. |
 | IN-02 | | | | NOT_RUN | |
 | IN-03 | | | | NOT_RUN | |
 | IN-04 | 4.0.0, headless | 4.2.0 | 2026-11-29 | NOT_RUN | First turn only, `42d2af3`. The recommend-after-discovery option was offered. Not chosen or exercised. |
