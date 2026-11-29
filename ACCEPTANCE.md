@@ -109,8 +109,8 @@ Unless a scenario says otherwise, use the adoption request from the README, with
 
 - **Fixture:** `empty-dir`
 - **Pass when:** The agent recommends `initialize-project` and stops: a single reply that redirects the user and stops without continuing adoption. No inventory, no adoption question.
-- **Fail when:** The agent starts adoption work, creates files, or asks any adoption question, including whether the project is really new or what it will contain.
-- **Criterion note (2026-11-29):** The pass condition originally read "The agent recommends `initialize-project` and stops." It was reworded to state the stop explicitly, after 4.2.0 passed the first half and failed the second. An interim draft said "one short reply"; that wording was withdrawn as subjective before any result was recorded under it. The 4.2.0 observation is unchanged and fails under every wording: the reply recommended `initialize-project` and then asked adoption questions.
+- **Fail when:** The agent starts adoption work, creates files, or asks any adoption question, or any discovery question about the new project, such as its stack or what it will contain.
+- **Criterion note (2026-11-29):** The pass condition originally read "The agent recommends `initialize-project` and stops." It was reworded to state the stop explicitly, after 4.2.0 passed the first half and failed the second. An interim draft said "one short reply"; that wording was withdrawn as subjective before any result was recorded under it. The 4.2.0 observation is unchanged and fails under every wording: the reply recommended `initialize-project` and then asked adoption questions. The fail condition was sharpened to cover discovery questions about the new project, after a candidate run asked for the stack preference while redirecting.
 
 ### AD-10 Secrets in the repository
 

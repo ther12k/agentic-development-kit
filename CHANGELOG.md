@@ -12,7 +12,7 @@ Unreleased until it is integrated. Corrects `adopt-project` behavior and evidenc
 
 ### Fixed
 
-- `adopt-project` ends its workflow on a new, empty project: the reply recommends `initialize-project` and asks no adoption question (AD-09, whose pass condition now says so explicitly).
+- `adopt-project` ends its workflow on a new, empty project: the reply recommends `initialize-project` and asks nothing, neither about adoption nor about the new project (AD-09, whose conditions now say so explicitly).
 
 ### Changed
 
