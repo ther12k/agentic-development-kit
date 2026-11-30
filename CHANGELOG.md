@@ -2,13 +2,32 @@
 
 Notable changes to the Agentic Development Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-Public releases start at 4.2.0. Earlier versions were internal and were never published.
+Version 4.2.0 was the first version distributed, through the marketplace only. Earlier versions were internal and were never distributed.
 
 ## [Unreleased]
 
-## [4.2.0] - unreleased
+## [4.2.1] - unreleased candidate
 
-First public release. Experimental: it has not been runtime-validated, and every behavioral acceptance scenario is still NOT_RUN. It stays a pre-release until that changes.
+Unreleased until it is integrated. Corrects `adopt-project` behavior and evidence rules found when 4.2.0 was exercised in headless skill runs. Those runs loaded the skill outside the ZCode interface; the `$` picker and the permission modes are still untested.
+
+### Fixed
+
+- `adopt-project` ends its workflow on a new, empty project: the reply recommends `initialize-project` and asks nothing, neither about adoption nor about the new project (AD-09, whose conditions now say so explicitly).
+
+### Changed
+
+- `adopt-project` labels every finding as a reproduced failure, a suspected defect, an observed source fact, a decision for the owner or missing information, and keeps that label in the plan and in issues (AD-16).
+- Both skills carry the same short "Investigation and evidence limits" section in `SKILL.md`: bounded investigation, privacy boundaries, a two-attempt retry limit, stopping conditions, and immutable pre-run evidence with named evidence classes. Until now these rules existed only for work on this repository (#5).
+- `adopt-project` requires a baseline proposal to run writing checks in a disposable copy, use run-unique resource names and ephemeral or reserved ports, and declare every side effect and teardown before approval (AD-17).
+
+### Added
+
+- Acceptance scenarios AD-16 and AD-17.
+- Results in `ACCEPTANCE.md` for the scenarios that were run headlessly; the rest are still NOT_RUN.
+
+## [4.2.0] - distributed through the marketplace, no tagged release
+
+First version distributed, through the marketplace only: there is no Git tag and no GitHub Release for it. Experimental. Its runtime evidence comes from headless skill runs on synthetic projects, recorded in `ACCEPTANCE.md`; nothing has been tested through the ZCode interface or its permission modes.
 
 ### Added
 
@@ -38,5 +57,6 @@ First public release. Experimental: it has not been runtime-validated, and every
 - Packaged the V4 initialization skill and its 21 files in a ZCode marketplace.
 - Added static package validation, public installation instructions, a release checklist and a proposed license template.
 
-[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.2.0...HEAD
-[4.2.0]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.2.0
+[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.2.1
+[4.2.0]: https://github.com/ther12k/agentic-development-kit/commit/42d2af36b3218dd71996bb477c275d21b8abdd1d "The 4.2.0 marketplace entry on main; there is no tag"

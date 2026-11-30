@@ -7,9 +7,9 @@ Execution environment: [redacted, disposable]
 
 ## Current state
 
-| Area | As-is fact / inference / unknown | Evidence | Preserve / adapt |
+| Area | Finding with evidence label | Evidence | Preserve / adapt |
 |---|---|---|---|
-| [area] | [fact + confidence] | [path/line or run] | [decision] |
+| [area] | [finding + Reproduced failure / Suspected defect / Observed source fact / Decision for the owner / Missing information] | [path/line or run] | [decision] |
 
 ## Baseline checks
 
@@ -31,7 +31,7 @@ Execution environment: [redacted, disposable]
 
 ## Gap register and issue drafts
 
-| ID | Evidence / failure scenario | Priority | Change risk | KEEP/ADAPT/ADD/RETIRE_AFTER_PROOF/DEFER | Dependency / acceptance | Issue |
+| ID | Evidence / failure scenario with label | Priority | Change risk | KEEP/ADAPT/ADD/RETIRE_AFTER_PROOF/DEFER | Dependency / acceptance | Issue |
 |---|---|---|---|---|---|---|
 | GAP-[id] | [evidence] | [p0-p3] | [low-high] | [action] | [criteria] | DRAFT |
 
@@ -41,7 +41,7 @@ For each small PR: scope, non-goals, dependencies, compatibility, regression che
 
 ## Owner actions and approvals
 
-- [ ] Approve safe baseline resources and commands.
+- [ ] Approve safe baseline resources and commands, including their declared side effects and teardown.
 - [ ] Resolve blocking decisions and approve first implementation slice.
 - [ ] Confirm allowed Git/remote actions and protected merge policy.
 - [ ] Accept known debt with owner, expiry or exit condition.
