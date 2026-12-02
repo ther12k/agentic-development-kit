@@ -1,0 +1,106 @@
+{
+  "commit": "7f4d048633fa1eb4eda47eaa02d9c5b504f23590",
+  "destinationPath": "plugins/agentic-development/skills/laravel-rust-stack",
+  "files": [
+    {
+      "bytes": 2922,
+      "path": "README.md",
+      "sha256": "9c1fd10cb108a5f180e37b6eea6058577285f7d2ac50b27ef59648f6b478c313"
+    },
+    {
+      "bytes": 8314,
+      "path": "SKILL.md",
+      "sha256": "3a77a05bf4a6c870046e0b25955d7807f733d1eddf29094b1f5ab490a7b912ac"
+    },
+    {
+      "bytes": 3505,
+      "path": "references/acceptance.md",
+      "sha256": "6f55f92eea06528b6d8bfe6178310abe96639ad63c4433d3d7418a0ef8fa05e6"
+    },
+    {
+      "bytes": 9203,
+      "path": "references/delivery.md",
+      "sha256": "ec40bbaa917d33df902efb77e1a2f3cc7bfa3b58be0646b2ba4284843de11c1a"
+    },
+    {
+      "bytes": 6267,
+      "path": "references/framework.md",
+      "sha256": "184e542472d4175c94a6503dfb7167bbd025d6612360cbf57d5a6d325197b4dd"
+    },
+    {
+      "bytes": 5288,
+      "path": "references/migration-acceptance.md",
+      "sha256": "1c1a40707ad091dc89e5d516ea8e46b93682b4e8412eca30d2f73bfa8ceac526"
+    },
+    {
+      "bytes": 8542,
+      "path": "references/migration-compatibility.md",
+      "sha256": "f3fa27dacf804afe380d9da13baac15bb897b5b85d5d1881497d210e6127444b"
+    },
+    {
+      "bytes": 5356,
+      "path": "references/migration-cutover.md",
+      "sha256": "8d3221089c9fe9e665fe100a7de4acb0ca282608a25a07995df47a1a1550a826"
+    },
+    {
+      "bytes": 11053,
+      "path": "references/migration-database-isolation.md",
+      "sha256": "23ffce0ee04356005655802dc43bb4701b433d7d13ff13d314fc6df6357e68f3"
+    },
+    {
+      "bytes": 11447,
+      "path": "references/migration.md",
+      "sha256": "67de09474cc992823c704773d618df724747d7d7c069fd7dedb5b107ce0cdfc2"
+    },
+    {
+      "bytes": 14720,
+      "path": "references/worked-migration-assessment.md",
+      "sha256": "f1cf33f37f6e6dbdb07385293317271288d280b1ea1a9e042abb28e42a370d82"
+    },
+    {
+      "bytes": 2346,
+      "path": "templates/engineering-contract.md",
+      "sha256": "2e6a925b66018667569c003c8b178c842d35ec00bbe6f2bedcb175adeaf1972d"
+    },
+    {
+      "bytes": 2397,
+      "path": "templates/migration-assessment.md",
+      "sha256": "3bb3f480c81a4c2c5e4a18e34464c4e5ea18148490eacb324ec444cb4f4c7234"
+    },
+    {
+      "bytes": 1513,
+      "path": "templates/migration-compatibility-matrix.md",
+      "sha256": "f04831bb9490845742122f47031d8e94d9c761a82584ddc941faf542768a30c6"
+    },
+    {
+      "bytes": 2004,
+      "path": "templates/migration-cutover.md",
+      "sha256": "88d0e25acdf8830df1eb6c39eb888fe4c6cab9e2dbf7f97ab264b458b0bdc84f"
+    },
+    {
+      "bytes": 1441,
+      "path": "templates/migration-evidence.md",
+      "sha256": "a116679c1116f9be9cc7f837b11536fbd79745ca6ea16c59797378b5970dd76a"
+    },
+    {
+      "bytes": 1316,
+      "path": "templates/migration-issue.md",
+      "sha256": "b2ceec6a828f304a43f9c8e9de2e093b3a80558d0e97de078ef5a4a59ce4cb1b"
+    },
+    {
+      "bytes": 1456,
+      "path": "templates/migration-ownership.md",
+      "sha256": "f87c3aa0e0c461f17dd823770e107f7a8b19bd186ec0d910e1eeff63faf9393c"
+    }
+  ],
+  "kitVersion": "4.3.0",
+  "license": {
+    "bytes": 1064,
+    "path": "plugins/agentic-development/LARAVEL-RUST-LICENSE",
+    "sha256": "aac34c1dc7290de9d7027e5dd2a75aeb45fc59f93abdaeb967a442eb41844483",
+    "spdx": "MIT"
+  },
+  "repository": "https://github.com/ther12k/laravel-rust-agentic-development.git",
+  "schema": 1,
+  "sourcePath": "skills/laravel-rust-stack"
+}

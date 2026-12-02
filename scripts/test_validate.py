@@ -5,6 +5,8 @@ Each test copies the package to a temporary directory, breaks exactly one thing,
 and asserts that the copied validator reports it. One test confirms that an
 unmodified copy passes.
 """
+import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -17,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "plugins/agentic-development"
 SKILL = f"{PLUGIN}/skills/initialize-project"
 ADOPT = f"{PLUGIN}/skills/adopt-project"
+VENDOR = f"{PLUGIN}/skills/laravel-rust-stack"
+VENDOR_LICENSE = f"{PLUGIN}/LARAVEL-RUST-LICENSE"
+VENDOR_LOCK = "vendor/laravel-rust-stack.lock.json"
 MANIFEST = f"{PLUGIN}/.zcode-plugin/plugin.json"
 WORKFLOW = ".github/workflows/validate.yml"
 CHOOSER = ".github/ISSUE_TEMPLATE/config.yml"
@@ -234,6 +239,130 @@ class ValidatorTests(unittest.TestCase):
             (root / "shortcut.md").symlink_to("README.md")
         self.assert_rejected(add_symlink, "Unexpected symlink")
 
+
+
+    # --- Generated Laravel Rust profile: offline lock, license and pin checks ---
+    # Authenticity against the pinned upstream objects is a separate command
+    # (scripts/import_laravel_rust.py --authenticate) because it needs network access.
+
+    def lock(self, root):
+        return json.loads((root / VENDOR_LOCK).read_text(encoding="utf-8"))
+
+    def write_lock(self, root, lock):
+        (root / VENDOR_LOCK).write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+
+    def test_vendored_profile_modified_byte(self):
+        def modify(root):
+            path = root / VENDOR / "references" / "delivery.md"
+            path.write_bytes(path.read_bytes().replace(b"# Docker", b"# dockeR", 1))
+        self.assert_rejected(modify, "modified: references/delivery.md")
+
+    def test_vendored_profile_missing_file(self):
+        """The broken-link check runs first, so the vendored copy and its references both fail closed."""
+        self.assert_rejected(lambda root: (root / VENDOR / "templates" / "migration-evidence.md").unlink(), "Broken link 'templates/migration-evidence.md'")
+
+    def test_lock_reports_missing_file_before_references(self):
+        """The offline lock check itself, independent of the reference check that usually fires first."""
+        def delete(root):
+            (root / VENDOR / "references" / "delivery.md").unlink()
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.copy(folder)
+            delete(root)
+            result = subprocess.run(
+                [sys.executable, str(root / "scripts" / "import_laravel_rust.py"), "--verify"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("missing: references/delivery.md", result.stderr)
+
+    def test_vendored_profile_unexpected_file(self):
+        def add_extra(root):
+            (root / VENDOR / "references" / "extra.md").write_text("# Extra\n", encoding="utf-8")
+        self.assert_rejected(add_extra, "unexpected: references/extra.md")
+
+    def test_vendored_profile_coordinated_copy_and_lock_edit(self):
+        """Documents the boundary: editing the copy and the lock together defeats the offline check.
+
+        Only `--authenticate`, which compares against the pinned upstream Git objects, can
+        catch it. That command needs network access, so this test asserts the offline pass
+        rather than pretending the offline check is sufficient.
+        """
+        def coordinated(root):
+            target = root / VENDOR / "references" / "framework.md"
+            target.write_text("# Rewritten guidance in both places\n", encoding="utf-8")
+            lock = self.lock(root)
+            entry = next(item for item in lock["files"] if item["path"] == "references/framework.md")
+            data = target.read_bytes()
+            entry["bytes"], entry["sha256"] = len(data), hashlib.sha256(data).hexdigest()
+            self.write_lock(root, lock)
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.copy(folder)
+            coordinated(root)
+            offline = validate(root)
+            self.assertEqual(offline.returncode, 0, "offline validation is known not to detect a coordinated copy-and-lock edit")
+
+    def test_vendored_lock_reordered_inventory(self):
+        def reorder(root):
+            lock = self.lock(root)
+            lock["files"].reverse()
+            self.write_lock(root, lock)
+        self.assert_rejected(reorder, "not path-sorted")
+
+    def test_vendored_lock_unsafe_path(self):
+        def escape(root):
+            lock = self.lock(root)
+            lock["files"][0]["path"] = "../README.md"
+            self.write_lock(root, lock)
+        self.assert_rejected(escape, "Unsafe locked path")
+
+    def test_vendored_lock_missing_inventory(self):
+        def empty(root):
+            lock = self.lock(root)
+            lock["files"] = []
+            self.write_lock(root, lock)
+        self.assert_rejected(empty, "no file inventory")
+
+    def test_vendored_lock_wrong_repository(self):
+        def swap(root):
+            lock = self.lock(root)
+            lock["repository"] = "https://github.com/example/other.git"
+            self.write_lock(root, lock)
+        self.assert_rejected(swap, "canonical standalone repository")
+
+    def test_vendored_lock_version_drift(self):
+        def drift(root):
+            lock = self.lock(root)
+            lock["kitVersion"] = "9.9.9"
+            self.write_lock(root, lock)
+        self.assert_rejected(drift, "kitVersion does not match the manifest version")
+
+    def test_missing_distributed_license(self):
+        """Removing the file fails the plugin-shape check and, independently, the lock check."""
+        self.assert_rejected(lambda root: (root / VENDOR_LICENSE).unlink(), "Unexpected plugin component")
+
+    def test_lock_check_rejects_missing_distributed_license(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.copy(folder)
+            (root / VENDOR_LICENSE).unlink()
+            result = subprocess.run(
+                [sys.executable, str(root / "scripts" / "import_laravel_rust.py"), "--verify"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Generated license file is missing", result.stderr)
+
+    def test_distributed_license_text_changed(self):
+        self.assert_rejected(lambda root: edit(root, VENDOR_LICENSE, "MIT License", "Apache License"), "must match the repository MIT license")
+
+    def test_vendored_skill_with_broken_link(self):
+        def break_link(root):
+            edit(root, f"{VENDOR}/SKILL.md", "[framework](references/framework.md)", "[framework](references/missing.md)")
+        self.assert_rejected(break_link, "Broken link")
+
+    def test_readme_missing_pinned_commit(self):
+        def drop_pin(root):
+            edit(root, "README.md", "7f4d048633fa1eb4eda47eaa02d9c5b504f23590", "0" * 40)
+        self.assert_rejected(drop_pin, "README must record the pinned Laravel Rust source commit")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

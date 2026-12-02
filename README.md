@@ -4,18 +4,18 @@
 [![Release](https://img.shields.io/github/v/release/ther12k/agentic-development-kit?include_prereleases&sort=semver)](https://github.com/ther12k/agentic-development-kit/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A skills-only marketplace for [ZCode](https://zcode.z.ai/en/docs/plugin). Two skills bring a web project up to an engineering standard: one initializes a new project, the other adopts an existing one. Both work through a repeatable methodology instead of a frozen application starter.
+A skills-only marketplace for [ZCode](https://zcode.z.ai/en/docs/plugin). Two lifecycle skills bring a web project up to an engineering standard: one initializes a new project, the other adopts an existing one. Both work through a repeatable methodology instead of a frozen application starter, and both can draw on an optional, experimental Laravel Rust technology profile.
 
-> **Status: experimental; 4.2.1 is an unreleased candidate.** The candidate passes static validation, and CI repeats those checks on every change. 4.2.0 was distributed through the marketplace, with no tag or GitHub Release, and was exercised in headless skill runs on synthetic projects; [ACCEPTANCE.md](ACCEPTANCE.md) records what was run. Nothing has been tested through the ZCode interface or its permission modes, and the kit has not been used on a real project. Review what the agent does.
+> **Status: experimental; 4.3.0 is an unreleased candidate.** It adds the opt-in Laravel Rust profile. The candidate passes static validation, and CI repeats those checks on every change; no installed invocation has been recorded for the profile. 4.2.0 was distributed through the marketplace, with no tag or GitHub Release, and the two lifecycle skills were exercised in headless runs on synthetic projects; [ACCEPTANCE.md](ACCEPTANCE.md) records what was run. Nothing has been tested through the ZCode interface or its permission modes, and the kit has not been used on a real project. Review what the agent does.
 
-## Two skills, two starting points
+## Two lifecycle skills, two starting points
 
 | Your situation | Skill | What it does |
 | --- | --- | --- |
 | An empty repository, or a product that does not exist yet | `initialize-project` | Interviews you, writes the PRD and the architecture, then builds a Docker-first engineering foundation from the recommended stack or your own. |
 | An application that already runs | `adopt-project` | Inventories it read-only, records the as-is baseline, and proposes small, approved adoption slices. The current stack stays. |
 
-Both skills ship in one plugin and are installed together. Each one notices when it is the wrong tool: `adopt-project` sends an empty project to `initialize-project`, and `initialize-project` stops and asks for an explicit scope when the repository is not fresh.
+Both lifecycle skills ship in one plugin and are installed together. Each one notices when it is the wrong tool: `adopt-project` sends an empty project to `initialize-project`, and `initialize-project` stops and asks for an explicit scope when the repository is not fresh.
 
 ## The idea
 
@@ -117,6 +117,21 @@ Early in discovery, `initialize-project` asks you to pick one of four routes:
 
 The recommendation is never treated as approval, and an unanswered stack question stays open. **Docker is mandatory in every route.** GitHub is the default for issues, pull requests and Actions; another platform is fine if you approve an equivalent. Details are in [stack-selection.md](plugins/agentic-development/skills/initialize-project/references/stack-selection.md) for new projects and [adoption-workflow.md](plugins/agentic-development/skills/adopt-project/references/adoption-workflow.md) for existing ones.
 
+## Optional Laravel Rust profile
+
+`laravel-rust-stack` is an opt-in, experimental technology profile for Laravel Rust projects. It does not change the recommendation above: Elysia stays the default, and nothing here fires unless you choose it. It covers fresh Laravel Rust initialization, adoption of an existing Laravel Rust application without re-scaffolding, and a separately approved read-only assessment of a PHP Laravel-to-Rust migration. Ordinary adoption of a PHP Laravel application stays PHP.
+
+**This copy is generated, not edited.** It is copied byte for byte from the canonical standalone repository [ther12k/laravel-rust-agentic-development](https://github.com/ther12k/laravel-rust-agentic-development) at the exact commit recorded in [`vendor/laravel-rust-stack.lock.json`](vendor/laravel-rust-stack.lock.json), currently:
+
+- Source commit: `7f4d048633fa1eb4eda47eaa02d9c5b504f23590`
+- Source path: `skills/laravel-rust-stack/`
+- Destination: `plugins/agentic-development/skills/laravel-rust-stack/`
+- License: MIT, at [`plugins/agentic-development/LARAVEL-RUST-LICENSE`](plugins/agentic-development/LARAVEL-RUST-LICENSE); the standalone repository keeps its own root `LICENSE` with the same copyright attribution.
+
+Do not edit the generated skill here, and never sync it from a moving `main`. To update it, approve a new full upstream commit, change the commit in the lock, run `python3 scripts/import_laravel_rust.py --write-lock` to recompute the inventory, then `python3 scripts/import_laravel_rust.py` to regenerate the copy and the distributed license. Review the pin, the inventory and the regenerated output together in a pull request. `--verify` is the offline copy-versus-lock check that runs in CI; `--authenticate` fetches the pinned commit and compares the copy against those exact Git objects, which is what detects a coordinated edit to both the copy and the lock.
+
+Evidence stays separate: passing package validation and regeneration proves packaging integrity only. It is not an installed invocation, a framework build, or migration compatibility. The profile's references and templates are not loaded automatically; read them from the installed skill directory.
+
 ## Manual installation
 
 The marketplace is the recommended route. To install a skill without it, copy its whole directory from `plugins/agentic-development/skills/` to `~/.zcode/skills/<skill-name>/` for all projects or `<project>/.zcode/skills/<skill-name>/` for one project. Back up any existing skill with the same name before replacing it. Then click **Refresh** on the **Settings → Skills** page and start a new task. Do not keep both the plugin and a manual copy installed, because only one skill with a given name loads.
@@ -130,16 +145,20 @@ agentic-development-kit/
 ├── marketplace.json                     # catalog ZCode reads; one entry per plugin
 ├── plugins/agentic-development/
 │   ├── .zcode-plugin/plugin.json        # plugin manifest
+│   ├── LARAVEL-RUST-LICENSE             # license for the generated profile
 │   └── skills/
 │       ├── initialize-project/          # fresh projects
 │       │   ├── SKILL.md                 # phases, gates and standing constraints
 │       │   ├── references/
 │       │   └── templates/
-│       └── adopt-project/               # existing projects
-│           ├── SKILL.md                 # inventory, baseline and adoption slices
-│           ├── references/
-│           └── templates/
-├── scripts/                             # validator, its tests, label tool
+│       ├── adopt-project/               # existing projects
+│       │   ├── SKILL.md                 # inventory, baseline and adoption slices
+│       │   ├── references/
+│       │   └── templates/
+│       └── laravel-rust-stack/          # generated, pinned, opt-in profile
+├── vendor/
+│   └── laravel-rust-stack.lock.json     # provenance: pin, inventory and hashes
+├── scripts/                             # validator, regen/import tool, tests, label tool
 └── .github/                             # workflow, issue chooser, PR template, labels
 ```
 

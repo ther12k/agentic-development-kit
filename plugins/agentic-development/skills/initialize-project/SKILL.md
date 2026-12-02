@@ -19,6 +19,10 @@ Create a fresh, reproducible, maintainable project from current compatible techn
 
 These files are reference contracts, not product requirements or install scripts. Adapt example filenames and sample values. Never copy fictional IDs, accounts, deployment endpoints, secrets, package versions, or evidence as real. Read only the relevant references for the current phase. Keep durable approved decisions in the project, so routine tasks do not need this initialization skill.
 
+## Optional Laravel Rust profile (experimental)
+
+The plugin also ships the `laravel-rust-stack` skill, a generated copy pinned to an approved standalone commit. It is opt-in and never the default: the recommended stack above stays the recommendation, and no Laravel Rust decision is implied by installing this plugin. Offer it only when the owner raises Laravel Rust or explicitly asks for it; then read the profile's `SKILL.md` from the installed skill directory before proceeding, because its references and templates are not loaded automatically. A fresh Laravel Rust project still starts here, with discovery and the same gates. The profile carries Rust-specific engineering, adoption and PHP-migration guidance; it does not replace this skill's discovery, approvals or evidence rules.
+
 ## Standing constraints
 
 - Opinionated recommended stack: Bun, Elysia, Vite, React, TypeScript, PostgreSQL. This is a proposal, not a requirement or approval. Ask during discovery whether to adopt it, customize it, or receive a recommendation after product discovery. Follow `references/stack-selection.md`. Do not introduce default-stack tools into a different approved stack merely because examples show them. Docker/Compose is mandatory for reference development, test isolation, and production packaging. GitHub Issues/PRs/Actions are the default; confirm account/repository constraints before remote changes. Adapt other tools and governance mechanisms only to an approved equivalent; never weaken mandatory quality or safety outcomes.
