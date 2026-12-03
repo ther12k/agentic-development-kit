@@ -18,6 +18,7 @@ modes. `--verify` is offline. No upstream script or dependency is executed.
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -45,13 +46,19 @@ def require(condition, message):
 
 
 def git(*args, cwd):
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+    try:
+        result = subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+    except OSError:
+        raise ImportFailure(f"git {' '.join(args[:3])} could not run") from None
     require(result.returncode == 0, f"git {' '.join(args[:3])} failed")
     return result.stdout
 
 
 def quiet_git(*args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True)
+    except OSError:
+        raise ImportFailure(f"git {' '.join(args[:3])} could not run") from None
 
 
 def load_lock(allow_empty=False):
@@ -95,13 +102,16 @@ def load_lock(allow_empty=False):
 
 def fetch(repository, commit, folder):
     """Fetch exactly one commit into an empty repository and verify its identity."""
-    git("init", "--quiet", cwd=folder)
-    git("remote", "add", "origin", repository, cwd=folder)
-    result = quiet_git("fetch", "--quiet", "--no-tags", "--depth=1", "origin", commit, cwd=folder)
-    require(result.returncode == 0, "The pinned commit could not be fetched from the canonical repository")
-    git("update-ref", "refs/import/pin", commit, cwd=folder)
-    require(git("rev-parse", "refs/import/pin", cwd=folder).decode().strip() == commit, "Fetched revision does not match the approved pin")
-    require(git("cat-file", "-t", commit, cwd=folder).decode().strip() == "commit", "Pinned object is not a commit")
+    try:
+        git("init", "--quiet", cwd=folder)
+        git("remote", "add", "origin", repository, cwd=folder)
+        result = quiet_git("fetch", "--quiet", "--no-tags", "--depth=1", "origin", commit, cwd=folder)
+        require(result.returncode == 0, "Unavailable")
+        git("update-ref", "refs/import/pin", commit, cwd=folder)
+        require(git("rev-parse", "refs/import/pin", cwd=folder).decode().strip() == commit, "Fetched revision does not match the approved pin")
+        require(git("cat-file", "-t", commit, cwd=folder).decode().strip() == "commit", "Pinned object is not a commit")
+    except (OSError, ImportFailure) as exc:
+        raise ImportFailure("The pinned commit could not be fetched from the canonical repository") from None
 
 
 def read_tree(repository, commit, source):
@@ -151,10 +161,66 @@ def inventory(repository, commit, lock, expected):
     return files, license_entry, license_blob
 
 
-def copy_bytes(target, blob):
+def copy_bytes(target, blob, allowed_root, relative):
+    """Write one generated file, re-checking containment after creating its directories."""
+    check_contained(relative, allowed_root, "Generated file")
     target.parent.mkdir(parents=True, exist_ok=True)
-    require(not target.is_symlink(), f"Refusing to write through a symlink: {target}")
+    check_contained(relative, allowed_root, "Generated file")
+    require(target.resolve().is_relative_to((ROOT / allowed_root).resolve()), f"Refusing to write outside {allowed_root}: {relative}")
     target.write_bytes(blob)
+
+
+def check_contained(relative, allowed_root, label):
+    """Reject symlinked ancestors and resolved paths outside the intended Kit roots.
+
+    Runs before any read or write of a generated path, so a symlinked parent cannot
+    redirect generation, license output or lock output elsewhere on disk.
+    """
+    path = PurePosixPath(relative)
+    require(
+        not path.is_absolute() and path.parts and all(part not in {"", ".", ".."} for part in path.parts),
+        f"{label} path is unsafe: {relative}",
+    )
+    # Check every component of the intended root, then of the target, for symlinks.
+    for part in PurePosixPath(allowed_root).parts:
+        current = ROOT.joinpath(*PurePosixPath(allowed_root).parts[: PurePosixPath(allowed_root).parts.index(part) + 1])
+        require(not current.is_symlink(), f"{label} refuses a symbolic link in its root: {current.relative_to(ROOT).as_posix()}")
+    allowed = (ROOT / allowed_root).resolve(strict=False)
+    require(allowed.is_relative_to(ROOT), f"{label} root escapes the Kit workspace: {allowed_root}")
+    current = ROOT
+    for index, part in enumerate(path.parts):
+        current = current / part
+        last = index == len(path.parts) - 1
+        require(not current.is_symlink(), f"{label} refuses a symbolic link at {relative}")
+        if current.exists() and not last:
+            require(current.is_dir(), f"{label} has a non-directory ancestor: {relative}")
+    resolved = (ROOT / path).resolve(strict=False)
+    require(resolved.is_relative_to(ROOT), f"{label} resolves outside the Kit workspace: {relative}")
+    require(resolved.is_relative_to(allowed), f"{label} resolves outside {allowed_root}: {relative}")
+
+
+def check_existing_generated(destination):
+    """Reject an unsafe pre-existing copy before anything is deleted or written."""
+    if not destination.exists():
+        return
+    require(destination.is_dir() and not destination.is_symlink(), "Generated profile directory is not a regular directory")
+    for folder, dirnames, filenames in os.walk(destination, followlinks=False):
+        for name in dirnames + filenames:
+            path = Path(folder) / name
+            require(not path.is_symlink(), f"Generated copy contains a symlink: {name}")
+        for name in dirnames:
+            require((Path(folder) / name).is_dir(), f"Unexpected generated entry: {name}")
+        for name in filenames:
+            path = Path(folder) / name
+            require(path.suffix.lower() in SKILL_FILES, f"Unexpected generated file type: {name}")
+            require(path.is_file(), f"Unexpected generated entry: {name}")
+
+
+def check_targets(lock):
+    check_contained(lock["destinationPath"], "plugins/agentic-development/skills", "Generated profile")
+    check_contained(lock["license"]["path"], "plugins/agentic-development", "Distributed license")
+    check_contained(LOCK.relative_to(ROOT).as_posix(), "vendor", "Provenance lock")
+    check_existing_generated(ROOT / lock["destinationPath"])
 
 
 def remove_generated(destination, license_path):
@@ -168,15 +234,24 @@ def remove_generated(destination, license_path):
 
 
 def local_inventory(destination, license_path):
-    """Inventory only the regular generated files, rejecting anything unexpected."""
+    """Inventory only the regular generated files, rejecting anything unexpected.
+
+    Walks without following links, so a symlinked directory cannot relocate the copy
+    and a symlinked file cannot stand in for an approved path.
+    """
+    require(destination.is_dir() and not destination.is_symlink(), "Generated profile directory is missing")
     found = {}
-    for path in sorted(destination.rglob("*")):
-        require(not path.is_symlink(), f"Generated copy contains a symlink: {path.name}")
-        if path.is_dir():
-            continue
-        require(path.suffix.lower() in SKILL_FILES, f"Unexpected generated file type: {path.name}")
-        require(path.is_file(), f"Unexpected generated entry: {path.name}")
-        found[path.relative_to(destination).as_posix()] = path.read_bytes()
+    for folder, dirnames, filenames in os.walk(destination, followlinks=False):
+        for name in sorted(dirnames):
+            path = Path(folder) / name
+            require(not path.is_symlink(), f"Generated copy contains a symlink: {name}")
+            require(path.is_dir(), f"Unexpected generated entry: {name}")
+        for name in sorted(filenames):
+            path = Path(folder) / name
+            require(not path.is_symlink(), f"Generated copy contains a symlink: {name}")
+            require(path.suffix.lower() in SKILL_FILES, f"Unexpected generated file type: {name}")
+            require(path.is_file(), f"Unexpected generated entry: {name}")
+            found[path.relative_to(destination).as_posix()] = path.read_bytes()
     require(license_path.is_file() and not license_path.is_symlink(), "Generated license file is missing")
     return found, license_path.read_bytes()
 
@@ -201,16 +276,45 @@ def verify_offline(lock, expected):
     return len(found)
 
 
-def authenticate(lock, expected):
-    """Compare the generated copy with the exact pinned upstream Git objects."""
+def authenticate_pin(source, lock, expected):
+    """Fetch one commit from `source`, then authenticate the copy against it."""
     with tempfile.TemporaryDirectory() as folder:
         repository = Path(folder)
-        try:
-            fetch(lock["repository"], lock["commit"], repository)
-        except ImportFailure as exc:
-            raise ImportFailure(f"Upstream authenticity unavailable: {exc}") from None
-        files, _, _ = inventory(repository, lock["commit"], lock, expected)
+        fetch(source, lock["commit"], repository)
+        return compare_authentic(repository, lock, expected)
+
+
+def compare_authentic(repository, lock, expected):
+    """Require the actual inventory to equal the approved inventory, path for path.
+
+    Missing, extra, modified and coordinated copy-plus-lock edits all fail here.
+    """
+    files, license_entry, _ = inventory(repository, lock["commit"], lock, expected)
+    destination = ROOT / lock["destinationPath"]
+    license_path = ROOT / lock["license"]["path"]
+    check_targets(lock)
+    found, license_copy = local_inventory(destination, license_path)
+    approved = {entry["path"]: entry for entry in files}
+    require(set(found) == set(approved), _inventory_difference(found, approved))
+    modified = [path for path in approved if hashlib.sha256(found[path]).hexdigest() != approved[path]["sha256"]]
+    require(not modified, f"Generated copy differs from the approved upstream objects — modified: {', '.join(sorted(modified)[:5])}")
+    require(
+        len(license_copy) == license_entry["bytes"]
+        and hashlib.sha256(license_copy).hexdigest() == license_entry["sha256"],
+        "Distributed license differs from the approved upstream license",
+    )
     return len(files)
+
+
+def _inventory_difference(actual, approved):
+    missing = sorted(set(approved) - set(actual))
+    unexpected = sorted(set(actual) - set(approved))
+    parts = []
+    if missing:
+        parts.append(f"missing: {', '.join(missing[:5])}")
+    if unexpected:
+        parts.append(f"unexpected: {', '.join(unexpected[:5])}")
+    return "Generated copy does not match the approved inventory — " + "; ".join(parts)
 
 
 def main(argv=None):
@@ -222,11 +326,17 @@ def main(argv=None):
     parser.add_argument("--repository", help=argparse.SUPPRESS)  # tests point this at a local fixture
     args = parser.parse_args(argv)
     lock, expected = load_lock(allow_empty=args.write_lock)
+    # Containment is enforced before any read or write of a generated path in every mode.
+    check_targets(lock)
     if args.verify:
         count = verify_offline(lock, expected)
         print(f"PASS: offline copy matches the lock ({count} files, license) at {lock['commit']}")
         return
     source = args.repository or lock["repository"]
+    if args.authenticate:
+        count = authenticate_pin(source, lock, expected)
+        print(f"PASS: generated copy matches the pinned upstream objects at {lock['commit']} ({count} files + license)")
+        return
     with tempfile.TemporaryDirectory() as folder:
         repository = Path(folder)
         fetch(source, lock["commit"], repository)
@@ -244,21 +354,19 @@ def main(argv=None):
             print(f"Wrote {LOCK.relative_to(ROOT).as_posix()} for {lock['commit']} ({len(files)} files). Review the pin and inventory together.")
             return
         files, license_entry, license_blob = inventory(repository, lock["commit"], lock, expected)
-        if args.authenticate:
-            destination = ROOT / lock["destinationPath"]
-            license_path = ROOT / lock["license"]["path"]
-            found, license_copy = local_inventory(destination, license_path)
-            require(all(found.get(entry["path"]) is not None for entry in files), "Generated copy is incomplete; run the importer")
-            mismatches = [entry["path"] for entry in files if hashlib.sha256(found[entry["path"]]).hexdigest() != entry["sha256"]]
-            require(not mismatches and hashlib.sha256(license_copy).hexdigest() == license_entry["sha256"], "Generated copy differs from the approved upstream objects")
-            print(f"PASS: generated copy matches the pinned upstream objects at {lock['commit']}")
-            return
+        profile_root = "plugins/agentic-development/skills"
+        license_root = "plugins/agentic-development"
         destination = ROOT / lock["destinationPath"]
         license_path = ROOT / lock["license"]["path"]
+        # Containment was checked before this point and is re-checked per write, so no
+        # deletion happens until every target path has been shown to stay inside the Kit.
+        for relative in [entry["path"] for entry in files] + [lock["license"]["path"]]:
+            check_contained(relative, license_root if relative == lock["license"]["path"] else profile_root, "Generated file")
         remove_generated(destination, license_path)
         for entry in files:
-            copy_bytes(destination / entry["path"], read_blob(repository, lock["commit"], f"{lock['sourcePath']}/{entry['path']}"))
-        copy_bytes(license_path, license_blob)
+            blob = read_blob(repository, lock["commit"], f"{lock['sourcePath']}/{entry['path']}")
+            copy_bytes(destination / entry["path"], blob, profile_root, f"{lock['destinationPath']}/{entry['path']}")
+        copy_bytes(license_path, license_blob, license_root, lock["license"]["path"])
         count = verify_offline(lock, expected)
         print(f"Generated {count} skill files and the license from {lock['commit']} (Kit {lock['kitVersion']}).")
 

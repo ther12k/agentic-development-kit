@@ -15,12 +15,13 @@ Adds an optional, experimental `laravel-rust-stack` profile, imported byte for b
 - `laravel-rust-stack` as a third, opt-in plugin skill, generated from `ther12k/laravel-rust-agentic-development` at `7f4d048633fa1eb4eda47eaa02d9c5b504f23590` (`skills/laravel-rust-stack/`) and never edited in this repository.
 - `vendor/laravel-rust-stack.lock.json`, a deterministic provenance lock naming the repository, full commit, source and destination paths, Kit version, and every vendored path with its byte length and SHA-256, including the distributed license.
 - `plugins/agentic-development/LARAVEL-RUST-LICENSE`, carrying the MIT license and copyright attribution of the pinned standalone source.
-- `scripts/import_laravel_rust.py`, which regenerates the copy from the pin's Git objects, verifies it offline against the lock, and separately authenticates it against the pinned upstream objects.
+- `scripts/import_laravel_rust.py`, which regenerates the copy from the pin's Git objects, verifies it offline against the lock, and separately authenticates it against the pinned upstream objects. Generation and lock output refuse symlinked ancestors and destinations outside the intended Kit roots before deleting or writing anything, and the authenticity check requires the complete actual inventory to match the approved one, so an extra, missing or coordinated file fails.
 - A short opt-in profile section in both lifecycle skills: no implicit selection, current stack preserved, no re-scaffolding for existing Laravel Rust, ordinary PHP adoption staying PHP, and a separately approved read-only migration assessment whose recommendation is not implementation or cutover approval.
 
 ### Changed
 
 - The static validator registers the third skill without relaxing the checks on `initialize-project` or `adopt-project`, and now verifies the generated copy against its lock, the distributed license against the repository license, and the README against the pinned commit.
+- CI also runs the upstream authenticity check, bounded to two minutes and failing closed when the pin is unavailable, together with new regressions for tampering and unsafe paths.
 - Version metadata in the catalog and manifest moves to `4.3.0`.
 
 ### Notes

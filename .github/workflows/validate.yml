@@ -24,7 +24,12 @@ jobs:
             -r scripts/requirements.txt
       - name: Validate the package
         run: .venv/bin/python scripts/validate.py
+      - name: Authenticate the generated profile against the pinned upstream commit
+        timeout-minutes: 2
+        run: python3 scripts/import_laravel_rust.py --authenticate
       - name: Check that the validator rejects broken packages
         run: .venv/bin/python scripts/test_validate.py
+      - name: Check that the importer rejects tampering and unsafe paths
+        run: python3 scripts/test_import_laravel_rust.py
       - name: Check that the label tool plans creates and updates
         run: .venv/bin/python scripts/test_apply_labels.py
