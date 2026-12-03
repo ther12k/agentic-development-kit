@@ -108,6 +108,94 @@ def stage_synthetic(root, source, commit):
     }
 
 
+class GenerationTests(unittest.TestCase):
+    """Full-CLI positive paths: fresh generation, regeneration and the documented sequence.
+
+    The lock keeps the canonical GitHub URL so it passes lock validation; the test-only
+    `--repository` hook points the fetch at a local synthetic Git source instead.
+    """
+
+    CANONICAL = "https://github.com/ther12k/laravel-rust-agentic-development.git"
+
+    def fixture(self, folder):
+        folder = Path(folder)
+        root = copy_kit(folder)
+        source, commit = build_source(folder)
+        lock = stage_synthetic(root, source, commit)
+        lock["repository"] = self.CANONICAL
+        return root, source, lock
+
+    def write_lock(self, root, lock):
+        (root / LOCK).write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    def cli(self, root, *args):
+        return subprocess.run(
+            [sys.executable, str(root / "scripts" / "import_laravel_rust.py"), *args],
+            capture_output=True, text=True,
+        )
+
+    def snapshot(self, root):
+        files = {}
+        for base in (root / PROFILE,):
+            for path in sorted(base.rglob("*")):
+                if path.is_file():
+                    data = path.read_bytes()
+                    files[path.relative_to(root / PROFILE).as_posix()] = hashlib.sha256(data).hexdigest()
+        license_blob = (root / LICENSE).read_bytes()
+        files["<license>"] = hashlib.sha256(license_blob).hexdigest()
+        return files
+
+    def test_fresh_generation_without_destination(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, source, lock = self.fixture(folder)
+            self.write_lock(root, lock)
+            shutil.rmtree(root / PROFILE)
+            (root / LICENSE).unlink()
+            result = self.cli(root, "--repository", str(source))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Generated 3 skill files and the license", result.stdout)
+            self.assertEqual(
+                sorted(p.relative_to(root / PROFILE).as_posix() for p in (root / PROFILE).rglob("*") if p.is_file()),
+                ["README.md", "SKILL.md", "references/example.md"],
+            )
+            self.assertTrue((root / LICENSE).is_file())
+            verify = self.cli(root, "--verify")
+            self.assertEqual(verify.returncode, 0, verify.stderr)
+
+    def test_regeneration_of_correct_copy_is_byte_identical(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, source, lock = self.fixture(folder)
+            self.write_lock(root, lock)
+            before = self.snapshot(root)
+            result = self.cli(root, "--repository", str(source))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Generated 3 skill files and the license", result.stdout)
+            self.assertEqual(self.snapshot(root), before, "regeneration changed bytes")
+
+    def test_write_lock_then_generate_sequence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, source, lock = self.fixture(folder)
+            lock["files"] = []
+            lock["license"]["bytes"] = 0
+            lock["license"]["sha256"] = ""
+            self.write_lock(root, lock)
+            shutil.rmtree(root / PROFILE)
+            (root / LICENSE).unlink()
+            written = self.cli(root, "--write-lock", "--repository", str(source))
+            self.assertEqual(written.returncode, 0, written.stderr)
+            self.assertIn("Wrote vendor/laravel-rust-stack.lock.json", written.stdout)
+            reloaded = json.loads((root / LOCK).read_text(encoding="utf-8"))
+            self.assertEqual([entry["path"] for entry in reloaded["files"]], ["README.md", "SKILL.md", "references/example.md"])
+            generated = self.cli(root, "--repository", str(source))
+            self.assertEqual(generated.returncode, 0, generated.stderr)
+            self.assertIn("Generated 3 skill files and the license", generated.stdout)
+            verified = self.cli(root, "--verify")
+            self.assertEqual(verified.returncode, 0, verified.stderr)
+            authenticated = self.cli(root, "--authenticate", "--repository", str(source))
+            self.assertEqual(authenticated.returncode, 0, authenticated.stderr)
+            self.assertIn("PASS: generated copy matches the pinned upstream objects", authenticated.stdout)
+
+
 class ContainmentTests(unittest.TestCase):
     """A symlinked path must fail closed before any deletion or write."""
 

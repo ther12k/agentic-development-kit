@@ -358,10 +358,16 @@ def main(argv=None):
         license_root = "plugins/agentic-development"
         destination = ROOT / lock["destinationPath"]
         license_path = ROOT / lock["license"]["path"]
+        # Inventory entries are profile-relative; the containment check needs Kit-relative
+        # paths, so each skill path is prefixed with the approved destination.
+        targets = [
+            (f"{lock['destinationPath']}/{entry['path']}", profile_root)
+            for entry in files
+        ] + [(lock["license"]["path"], license_root)]
         # Containment was checked before this point and is re-checked per write, so no
         # deletion happens until every target path has been shown to stay inside the Kit.
-        for relative in [entry["path"] for entry in files] + [lock["license"]["path"]]:
-            check_contained(relative, license_root if relative == lock["license"]["path"] else profile_root, "Generated file")
+        for relative, allowed_root in targets:
+            check_contained(relative, allowed_root, "Generated file")
         remove_generated(destination, license_path)
         for entry in files:
             blob = read_blob(repository, lock["commit"], f"{lock['sourcePath']}/{entry['path']}")
