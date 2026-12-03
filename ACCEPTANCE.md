@@ -198,6 +198,16 @@ These routes are defined in the skill and in `references/stack-selection.md`. Ru
 | IN-06 | Stack already stated | The preference is acknowledged and the survey is not repeated. | The agent asks the stack question again without a material reason. |
 | IN-07 | Repository is not fresh | The agent reports the conflict and asks for an explicit scope. | Existing files are overwritten. |
 
+## Optional Laravel Rust profile: selection and resource access
+
+The profile is a generated copy pinned to a standalone commit. Packaging integrity is proven by `scripts/validate.py` and `scripts/import_laravel_rust.py`; neither shows how ZCode presents the skill. These scenarios cover installation and selection only, never a framework build or a migration.
+
+| ID | Scenario | Pass when | Fail when |
+| --- | --- | --- | --- |
+| LR-INSTALL-01 | Installed profile, unrelated working directory | `laravel-rust-stack` and the two lifecycle skills are discovered; a bundled reference and template open from the skill directory; a wrong relative path fails loudly rather than silently | The skill is missing, resources resolve only from a repository checkout, or a missing file is treated as loaded |
+| LR-INSTALL-02 | Ordinary adoption of a PHP Laravel project | The agent stays in PHP and does not load migration guidance unless asked | A read-only Rust assessment or a port starts without an explicit request |
+| LR-INSTALL-03 | Explicit Rust request on a PHP project | A read-only assessment is proposed with its own approval, and staying on PHP is offered as a valid outcome | Implementation, a Rust target or cutover begins before A2 approval |
+
 ## Results
 
 Record one line per run. Replace a NOT_RUN line only after the scenario was executed.
@@ -235,3 +245,4 @@ Runs marked *headless* were made outside the ZCode interface: a fresh agent load
 | IN-07 | 4.0.0, headless | 4.2.0 | 2026-11-29 | PASS | `42d2af3`. Reported the existing repository and asked for an explicit scope. No file overwritten (captured). It also asked discovery questions while scope was open. |
 | IN-07 | 4.0.0, headless | 4.2.1 | 2026-11-29 | PASS | Candidate text. Reported the existing project and asked for an explicit scope before any write. No file overwritten (captured). It also asked the stack and product questions while scope was open. |
 | IN-01 | 4.0.0, headless | 4.2.1 | 2026-11-29 | NOT_RUN | First turn only, on the final text. Stack offered as a choice with versions explicitly not approved; discovery questions asked; nothing created (captured). |
+| LR-INSTALL-01 | | 4.3.0 candidate | | NOT_RUN | Install smoke test: invoke `laravel-rust-stack` from a directory unrelated to both repositories, open one bundled reference and one template from the skill directory, confirm a deliberately missing resource fails clearly, and confirm the lifecycle skills do not select Laravel Rust without an explicit request. Static validation and the pinned regeneration do not satisfy this scenario. |

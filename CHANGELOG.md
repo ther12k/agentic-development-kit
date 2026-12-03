@@ -2,9 +2,31 @@
 
 Notable changes to the Agentic Development Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-Version 4.2.0 was the first version distributed, through the marketplace only. Earlier versions were internal and were never distributed.
+Version 4.2.0 was the first version distributed, through the marketplace only. Earlier versions were internal and were never distributed. Version 4.3.0 is an unreleased candidate that adds the generated Laravel Rust profile.
 
 ## [Unreleased]
+
+## [4.3.0] - unreleased candidate
+
+Adds an optional, experimental `laravel-rust-stack` profile, imported byte for byte from a pinned standalone commit. Elysia remains the recommended default; nothing selects Laravel Rust implicitly.
+
+### Added
+
+- `laravel-rust-stack` as a third, opt-in plugin skill, generated from `ther12k/laravel-rust-agentic-development` at `7f4d048633fa1eb4eda47eaa02d9c5b504f23590` (`skills/laravel-rust-stack/`) and never edited in this repository.
+- `vendor/laravel-rust-stack.lock.json`, a deterministic provenance lock naming the repository, full commit, source and destination paths, Kit version, and every vendored path with its byte length and SHA-256, including the distributed license.
+- `plugins/agentic-development/LARAVEL-RUST-LICENSE`, carrying the MIT license and copyright attribution of the pinned standalone source.
+- `scripts/import_laravel_rust.py`, which regenerates the copy from the pin's Git objects, verifies it offline against the lock, and separately authenticates it against the pinned upstream objects. Generation and lock output refuse symlinked ancestors and destinations outside the intended Kit roots before deleting or writing anything, and the authenticity check requires the complete actual inventory to match the approved one, so an extra, missing or coordinated file fails.
+- A short opt-in profile section in both lifecycle skills: no implicit selection, current stack preserved, no re-scaffolding for existing Laravel Rust, ordinary PHP adoption staying PHP, and a separately approved read-only migration assessment whose recommendation is not implementation or cutover approval.
+
+### Changed
+
+- The static validator registers the third skill without relaxing the checks on `initialize-project` or `adopt-project`, and now verifies the generated copy against its lock, the distributed license against the repository license, and the README against the pinned commit.
+- CI also runs the upstream authenticity check, bounded to two minutes and failing closed when the pin is unavailable, together with new regressions for tampering and unsafe paths.
+- Version metadata in the catalog and manifest moves to `4.3.0`.
+
+### Notes
+
+- Package validation and regeneration prove packaging integrity only. No installed invocation, framework execution or migration compatibility is claimed, and the existing acceptance scenarios for the profile remain NOT_RUN.
 
 ## [4.2.1] - unreleased candidate
 
@@ -57,6 +79,7 @@ First version distributed, through the marketplace only: there is no Git tag and
 - Packaged the V4 initialization skill and its 21 files in a ZCode marketplace.
 - Added static package validation, public installation instructions, a release checklist and a proposed license template.
 
-[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.2.1...HEAD
+[unreleased]: https://github.com/ther12k/agentic-development-kit/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.3.0
 [4.2.1]: https://github.com/ther12k/agentic-development-kit/releases/tag/v4.2.1
 [4.2.0]: https://github.com/ther12k/agentic-development-kit/commit/42d2af36b3218dd71996bb477c275d21b8abdd1d "The 4.2.0 marketplace entry on main; there is no tag"

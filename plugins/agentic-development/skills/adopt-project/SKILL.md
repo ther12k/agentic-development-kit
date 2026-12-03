@@ -16,6 +16,10 @@ Use these references and templates relative to this skill:
 
 If the initialize-project skill is also installed, use its PRD, design, GitHub issue/PR and engineering references for output formatting and target standards, where applicable. Locate them through the skill environment; do not assume a global filesystem path or invent missing files. This skill is usable on its own. Project instructions and accepted domain decisions remain authoritative unless deliberately superseded by the owner.
 
+## Optional Laravel Rust profile (experimental)
+
+The plugin also ships the `laravel-rust-stack` skill, a generated copy pinned to an approved standalone commit. It is opt-in. Keep the current stack: ordinary adoption of a PHP application stays PHP, and an existing Laravel Rust application is adopted without re-scaffolding. Load the profile's own `SKILL.md` from the installed skill directory when the project uses Laravel Rust or the owner explicitly requests a PHP-to-Rust feasibility assessment; read its references relative to that directory, since they are not loaded automatically. Merely selecting adoption, or installing this profile, never authorizes a port. A requested assessment is a separately approved read-only phase that may recommend staying on PHP, and a positive recommendation is not implementation or cutover approval. The profile carries the migration-specific detail; this skill keeps the inventory, baseline and approval rules.
+
 ## Investigation and evidence limits
 
 These hold in every phase, for the project and for the host it sits on.

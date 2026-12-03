@@ -4,17 +4,18 @@
 
 | Version | Supported |
 | --- | --- |
+| 4.3.0 (unreleased candidate) | :white_check_mark: |
 | 4.2.1 (unreleased candidate) | :white_check_mark: |
 | 4.2.0 (distributed through the marketplace) | :white_check_mark: |
 | anything older | :x: |
 
 Only the latest maintained release receives security fixes.
 
-**4.2.1 is experimental and unreleased; 4.2.0 is the version in use.** Both pass static validation, which CI repeats on every change. Their runtime evidence is limited to headless skill runs on synthetic projects, recorded in [ACCEPTANCE.md](ACCEPTANCE.md); nothing has been tested through the ZCode interface or its permission modes. Treat both as unproven until the release notes say otherwise.
+**4.3.0 and 4.2.1 are experimental and unreleased; 4.2.0 is the version in use.** Both pass static validation, which CI repeats on every change. Their runtime evidence is limited to headless skill runs on synthetic projects, recorded in [ACCEPTANCE.md](ACCEPTANCE.md); nothing has been tested through the ZCode interface or its permission modes. Treat both as unproven until the release notes say otherwise.
 
 ## What this package contains
 
-The `agentic-development` plugin ships instruction text and templates only. It has no executable hooks, MCP servers or install scripts, and nothing runs when you install it.
+The `agentic-development` plugin ships instruction text and templates only, including the generated `laravel-rust-stack` profile. That profile is copied byte for byte from the pinned commit in `vendor/laravel-rust-stack.lock.json` and carries its MIT license and attribution in `LARAVEL-RUST-LICENSE`. Report a problem with the profile here if it concerns how the copy is packaged or selected; report problems in the standalone source to [ther12k/laravel-rust-agentic-development](https://github.com/ther12k/laravel-rust-agentic-development). It has no executable hooks, MCP servers or install scripts, and nothing runs when you install it.
 
 Once you invoke the `initialize-project` skill, it directs your agent to run tools in your environment: file edits, package installs, Docker, and Git and GitHub commands within the permissions you grant. Your ZCode permission mode and your own review are the actual controls. The skill tells the agent to ask before destructive operations, remote writes, publishing, merges and deployments. An instruction is not a sandbox.
 
